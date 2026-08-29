@@ -3,51 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ト音記号の音を見て、聴いて、答える音符よみフラッシュカードです。">
-  <title>音符よみフラッシュカード | ト音記号トレーニング</title>
+  <meta name="description" content="音名と音楽記号・用語を学べる、完全オフラインの音楽フラッシュカードです。">
+  <title>音楽フラッシュカード | 音名・音楽記号</title>
   <style>
     :root { --ink:#172b4d; --muted:#62728b; --paper:#fffdf8; --cream:#f8f0df; --coral:#ed6a5a; --coral-dark:#c95044; --sky:#438fcb; --line:#1e3452; }
     * { box-sizing:border-box; }
     body { margin:0; min-width:320px; color:var(--ink); background:radial-gradient(circle at 8% 10%,rgba(237,106,90,.13) 0 5rem,transparent 5.1rem),radial-gradient(circle at 91% 86%,rgba(67,143,203,.14) 0 7rem,transparent 7.1rem),var(--cream); font-family:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; }
     button { font:inherit; } button:focus-visible { outline:3px solid #145b9a; outline-offset:3px; }
     .app-shell { min-height:100svh; padding:clamp(24px,5vw,60px) 18px 26px; display:grid; place-items:center; gap:16px; }
-    .practice-card { width:min(100%,820px); overflow:hidden; background:rgba(255,253,248,.94); border:1px solid rgba(23,43,77,.12); border-radius:26px; box-shadow:0 18px 50px rgba(40,55,77,.14); }
+    .practice-card { --card-target-width:820px; width:min(100%,var(--card-target-width)); max-width:1500px; overflow:hidden; background:rgba(255,253,248,.94); border:1px solid rgba(23,43,77,.12); border-radius:26px; box-shadow:0 18px 50px rgba(40,55,77,.14); transition:width .25s ease; }
     .card-header { padding:clamp(25px,4vw,42px) clamp(22px,5vw,52px) 24px; display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
     .eyebrow { margin:0 0 7px; color:var(--coral-dark); font-size:.8rem; font-weight:800; letter-spacing:.12em; }
-    h1 { margin:0; font-size:clamp(2rem,5vw,3.25rem); letter-spacing:-.05em; line-height:1.05; }.intro { margin:10px 0 0; color:var(--muted); font-size:.96rem; }
+    h1 { margin:0; font-size:clamp(2rem,5vw,3.25rem); letter-spacing:-.05em; line-height:1.05; }.intro { margin:10px 0 0; color:var(--muted); font-size:.96rem; }.page-link { display:inline-block; margin-top:10px; color:#15588d; font-size:.88rem; font-weight:800; text-underline-offset:3px; }
     .reset-button { flex:0 0 auto; padding:9px 13px; border:1px solid #ccd5df; border-radius:999px; color:var(--ink); background:transparent; font-weight:700; cursor:pointer; }.reset-button:hover { background:#f1eee7; }
     .score-strip { padding:14px clamp(22px,5vw,52px); display:grid; grid-template-columns:repeat(5,1fr); background:#ecf4fa; border-block:1px solid #d8e4ec; }.score-strip div { min-width:0; padding:1px clamp(8px,2vw,22px); border-left:1px solid #cbdce8; }.score-strip div:first-child { padding-left:0; border-left:0; }.score-strip span { display:block; margin-bottom:2px; color:#58718a; font-size:.72rem; font-weight:700; }.score-strip strong { font-size:clamp(1.05rem,2.5vw,1.35rem); line-height:1; }
-    .settings-panel { padding:13px clamp(18px,4vw,52px); display:flex; flex-wrap:wrap; justify-content:center; gap:10px 18px; border-bottom:1px solid #dbe5ec; background:#f7fbfe; }.setting-group { display:flex; align-items:center; gap:4px; min-width:0; margin:0; padding:0; border:0; }.setting-group legend { float:left; margin-right:4px; color:#58718a; font-size:.72rem; font-weight:800; }.setting-group label { display:inline-flex; align-items:center; min-height:34px; gap:4px; padding:5px 9px; border:1px solid #cbdce8; border-radius:999px; color:#34526e; background:#fff; font-size:.75rem; font-weight:700; cursor:pointer; }.setting-group input { accent-color:var(--coral); }.setting-group label:has(input:checked) { border-color:#79aed7; color:#15588d; background:#eaf5fd; }
-    .question-area { padding:26px clamp(22px,6vw,68px) 20px; text-align:center; }.question-label { margin:0 0 2px; color:var(--muted); font-size:.88rem; font-weight:700; }
-    .staff-wrap { --note-y:172px; --note-x:53%; position:relative; width:min(100%,580px); height:234px; margin:0 auto 4px; }.staff-line { position:absolute; left:9%; right:5%; height:2px; background:var(--line); }.line-1 { top:43px; }.line-2 { top:75px; }.line-3 { top:107px; }.line-4 { top:139px; }.line-5 { top:171px; }.clef { position:absolute; z-index:2; top:21px; left:10%; color:var(--line); font-family:"Noto Music",serif; font-size:143px; line-height:1; transform:scaleX(.76); }.ledger-line { position:absolute; z-index:1; top:var(--ledger-y); left:calc(var(--note-x) - 27px); width:54px; height:2px; border-radius:2px; background:var(--line); }.note { position:absolute; z-index:3; top:var(--note-y); left:var(--note-x); width:34px; height:22px; transform:translate(-50%,-50%); }.note-head { position:absolute; inset:0; width:34px; height:22px; border-radius:50%; background:var(--ink); transform:rotate(-12deg); transform-origin:center; }.note-stem { position:absolute; width:3px; height:88px; border-radius:2px; background:var(--ink); }.note--up .note-stem { right:1px; bottom:10px; }.note--down .note-stem { left:1px; top:10px; }
+    .settings-panel { padding:13px clamp(18px,4vw,52px); display:flex; flex-wrap:wrap; justify-content:center; gap:10px 18px; border-bottom:1px solid #dbe5ec; background:#f7fbfe; }.setting-group { display:flex; align-items:center; gap:4px; min-width:0; margin:0; padding:0; border:0; }.setting-group[hidden] { display:none; }.setting-group legend { float:left; margin-right:4px; color:#58718a; font-size:.72rem; font-weight:800; }.setting-group label { display:inline-flex; align-items:center; min-height:34px; gap:4px; padding:5px 9px; border:1px solid #cbdce8; border-radius:999px; color:#34526e; background:#fff; font-size:.75rem; font-weight:700; cursor:pointer; }.setting-group input { accent-color:var(--coral); }.setting-group label:has(input:checked) { border-color:#79aed7; color:#15588d; background:#eaf5fd; }.setting-group select { min-height:34px; padding:5px 30px 5px 11px; border:1px solid #79aed7; border-radius:999px; color:#15588d; background:#eaf5fd; font-family:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .question-area { padding:26px clamp(14px,3vw,42px) 20px; text-align:center; }.question-label { margin:0 0 2px; color:var(--muted); font-size:.88rem; font-weight:700; }
+    .staff-scroll { width:100%; overflow-x:auto; overflow-y:hidden; margin:0 auto 4px; padding-bottom:5px; overscroll-behavior-inline:contain; scrollbar-gutter:stable; }
+    .staff-wrap { --staff-width:580px; position:relative; width:var(--staff-width); height:270px; margin:0 auto; }.staff-line { position:absolute; left:32px; right:30px; height:2px; background:var(--line); }.line-1 { top:43px; }.line-2 { top:75px; }.line-3 { top:107px; }.line-4 { top:139px; }.line-5 { top:171px; }.clef { position:absolute; z-index:2; top:21px; left:43px; color:var(--line); font-family:"Noto Music",serif; font-size:143px; line-height:1; transform:scaleX(.76); transform-origin:left center; }.group-divider { position:absolute; z-index:2; top:43px; left:var(--divider-x); width:2px; height:130px; border-radius:1px; background:#425a72; transform:translateX(-50%); pointer-events:none; }.ledger-line { position:absolute; z-index:1; top:var(--ledger-y); left:calc(var(--note-x) - 27px); width:54px; height:2px; border-radius:2px; background:currentColor; color:var(--line); }.note { position:absolute; z-index:3; top:var(--note-y); left:var(--note-x); width:34px; height:22px; color:var(--ink); transform:translate(-50%,-50%); }.note::before { content:""; position:absolute; z-index:-1; inset:-12px; border:3px solid transparent; border-radius:50%; }.note-head { position:absolute; inset:0; width:34px; height:22px; border-radius:50%; background:currentColor; transform:rotate(-12deg); transform-origin:center; }.note-stem { position:absolute; width:3px; height:88px; border-radius:2px; background:currentColor; }.note--up .note-stem { right:1px; bottom:10px; }.note--down .note-stem { left:1px; top:10px; }.note-answer-label { position:absolute; z-index:4; top:228px; left:var(--note-x); min-width:72px; padding:5px 9px; border:1px solid #c8d6e2; border-radius:999px; color:var(--ink); background:#fffdf8; font-size:.94rem; font-weight:900; line-height:1.15; transform:translateX(-50%); white-space:nowrap; }.note-answer-label.is-large { min-width:90px; padding:6px 12px; font-size:1.24rem; }.note.is-current { color:#176ca8; filter:drop-shadow(0 0 5px rgba(67,143,203,.55)); }.note.is-current::before { border-color:#69a9d8; background:rgba(226,243,255,.72); }.note.is-correct { color:#23825d; }.note.is-correct::before { border-color:rgba(60,168,120,.6); background:rgba(233,248,239,.66); }.note.is-wrong { color:#c95044; }.note.is-wrong::before { border-color:rgba(237,106,90,.65); background:rgba(255,240,237,.7); }.ledger-line.is-correct { color:#23825d; }.ledger-line.is-wrong { color:#c95044; }.ledger-line.is-current { color:#176ca8; }
     .listen-button { padding:10px 15px; border:1px solid #b8cde0; border-radius:999px; background:#fff; color:#1d5f93; font-weight:800; cursor:pointer; }.listen-button:hover { background:#edf7ff; }.listen-button > span { margin-right:4px; font-size:1.15rem; }.listen-button kbd,.next-button kbd { margin-left:7px; padding:2px 5px; border:1px solid currentColor; border-radius:4px; font-family:inherit; font-size:.68rem; opacity:.65; }
     .answer-section { padding:22px clamp(18px,4vw,52px) 26px; background:#fff9ed; border-top:1px solid #eee2cf; }.answer-prompt { margin:0 0 13px; color:var(--ink); text-align:center; font-size:.9rem; font-weight:800; }.answer-prompt span { color:var(--muted); font-size:.75rem; font-weight:500; }.answer-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; max-width:700px; margin:0 auto; }.answer-button { position:relative; min-height:60px; padding:12px 5px 8px; border:1px solid #d6dbe0; border-radius:12px; color:var(--ink); background:#fff; font-size:1.1rem; font-weight:900; cursor:pointer; transition:transform .16s ease,border-color .16s ease,background .16s ease; }.answer-button:hover:not(:disabled) { transform:translateY(-3px); border-color:var(--sky); background:#f3f9fd; }.answer-button:disabled { cursor:default; }.answer-button.is-selected { border-color:var(--coral); background:#fff0ed; }.answer-button.is-correct { color:#176849; border-color:#3ca878; background:#e9f8ef; }.answer-button.is-wrong { color:#a34038; border-color:var(--coral); background:#fff0ed; }.answer-button small { display:block; min-height:13px; margin-top:1px; color:#607084; font-size:.64rem; font-weight:700; }.key-hint { position:absolute; top:5px; left:7px; color:#9ba7b3; font-size:.6rem; font-weight:700; }
     .completion { margin:16px clamp(22px,5vw,52px) 0; padding:15px 18px; border:1px solid #b9dcc8; border-radius:14px; color:#176849; background:#edf9f1; text-align:center; }.completion[hidden] { display:none; }.completion strong { display:block; margin-bottom:4px; }
     .feedback-row { min-height:92px; padding:16px clamp(22px,5vw,52px); display:flex; align-items:center; justify-content:space-between; gap:18px; }.feedback-copy { display:grid; gap:5px; }.feedback-row p { margin:0; color:var(--muted); font-size:.88rem; }.explanation { color:#52677d !important; }.feedback { font-size:1rem !important; font-weight:800; }.feedback--correct { color:#176849 !important; }.feedback--wrong { color:#a34038 !important; }.next-button { flex:0 0 auto; padding:11px 15px; border:0; border-radius:10px; background:var(--coral); color:#fff; font-weight:900; cursor:pointer; box-shadow:0 3px 0 var(--coral-dark); }.next-button:hover:not(:disabled) { background:#df594b; }.next-button:disabled { background:#c5ccd1; box-shadow:0 3px 0 #aeb6bc; cursor:not-allowed; }.footer-note { margin:0; color:#68758a; font-size:.78rem; text-align:center; }
-    .staff-wrap.is-pop { animation:staff-pop .45s ease-out; }.staff-wrap.is-shake { animation:staff-shake .38s ease-in-out; }
-    @keyframes staff-pop { 50% { filter:drop-shadow(0 0 12px rgba(64,174,122,.75)); scale:1.045; } }
-    @keyframes staff-shake { 20%,60% { translate:-7px 0; } 40%,80% { translate:7px 0; } }
-    @media (max-width:600px) { .practice-card { border-radius:20px; }.card-header { padding-bottom:20px; }.intro { max-width:255px; }.score-strip { padding-inline:14px; grid-template-columns:repeat(5,minmax(0,1fr)); }.score-strip div { padding-inline:5px; }.score-strip span { font-size:.58rem; }.score-strip strong { font-size:.95rem; }.settings-panel { align-items:stretch; justify-content:flex-start; gap:8px; }.setting-group { flex:1 1 100%; justify-content:space-between; }.setting-group legend { width:55px; }.setting-group label { flex:1; justify-content:center; }.staff-wrap { transform:scale(.94); transform-origin:center top; margin-bottom:-13px; }.answer-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }.answer-button { min-height:55px; }.answer-prompt span { display:block; margin-top:3px; }.feedback-row { min-height:120px; align-items:flex-start; flex-direction:column; gap:12px; }.next-button { align-self:flex-end; } }
-    @media (max-width:390px) { .card-header { gap:10px; }.reset-button { padding:8px 10px; font-size:.79rem; }.score-strip strong { font-size:.84rem; }.question-area { padding-inline:10px; }.staff-wrap { transform:scale(.86); margin-bottom:-34px; }.answer-section { padding-inline:13px; } }
-    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }.staff-wrap.is-pop,.staff-wrap.is-shake { animation:none; } }
+    .note.is-pop { animation:note-pop .45s ease-out; }.note.is-shake { animation:note-shake .38s ease-in-out; }
+    @keyframes note-pop { 50% { filter:drop-shadow(0 0 12px rgba(64,174,122,.85)); scale:1.12; } }
+    @keyframes note-shake { 20%,60% { translate:-7px 0; } 40%,80% { translate:7px 0; } }
+    @media (max-width:600px) { .practice-card { border-radius:20px; }.card-header { padding-bottom:20px; }.intro { max-width:255px; }.score-strip { padding-inline:14px; grid-template-columns:repeat(5,minmax(0,1fr)); }.score-strip div { padding-inline:5px; }.score-strip span { font-size:.58rem; }.score-strip strong { font-size:.95rem; }.settings-panel { align-items:stretch; justify-content:flex-start; gap:8px; }.setting-group { flex:1 1 100%; justify-content:space-between; }.setting-group legend { width:55px; }.setting-group label { flex:1; justify-content:center; }.setting-group select { flex:1; }.answer-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }.answer-button { min-height:55px; }.answer-prompt span { display:block; margin-top:3px; }.feedback-row { min-height:120px; align-items:flex-start; flex-direction:column; gap:12px; }.next-button { align-self:flex-end; } }
+    @media (max-width:390px) { .card-header { gap:10px; }.reset-button { padding:8px 10px; font-size:.79rem; }.score-strip strong { font-size:.84rem; }.question-area { padding-inline:8px; }.answer-section { padding-inline:13px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }.note.is-pop,.note.is-shake { animation:none; } }
+
+    .learning-tabs { width:min(100%,900px); padding:6px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; border:1px solid #cbdce8; border-radius:16px; background:rgba(255,253,248,.95); box-shadow:0 8px 22px rgba(40,55,77,.09); }
+    .learning-tab { min-height:44px; padding:9px 14px; border:0; border-radius:11px; color:#34526e; background:transparent; font-weight:900; cursor:pointer; }
+    .learning-tab[aria-selected="true"] { color:#fff; background:var(--coral); box-shadow:0 2px 0 var(--coral-dark); }
+    .learning-panel { width:100%; display:grid; place-items:center; gap:16px; }
+    .symbol-panel-shell { align-content:start; }
+
+    :root { --ink:#172b4d; --muted:#62728b; --paper:#fffdf8; --cream:#f8f0df; --coral:#ed6a5a; --coral-dark:#c95044; --sky:#438fcb; --line:#1e3452; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:320px; color:var(--ink); background:radial-gradient(circle at 8% 10%,rgba(237,106,90,.13) 0 5rem,transparent 5.1rem),radial-gradient(circle at 91% 86%,rgba(67,143,203,.14) 0 7rem,transparent 7.1rem),var(--cream); font-family:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; }
+    button { font:inherit; } button:focus-visible,a:focus-visible { outline:3px solid #145b9a; outline-offset:3px; }
+    [hidden] { display:none !important; }
+    .symbol-app-shell { min-height:100svh; padding:clamp(22px,5vw,56px) 16px 28px; display:grid; place-items:center; gap:16px; }
+    .symbol-practice-card { width:min(100%,900px); overflow:hidden; background:rgba(255,253,248,.96); border:1px solid rgba(23,43,77,.12); border-radius:26px; box-shadow:0 18px 50px rgba(40,55,77,.14); }
+    .symbol-card-header { padding:clamp(24px,4vw,40px) clamp(20px,5vw,48px) 22px; display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+    .symbol-eyebrow { margin:0 0 7px; color:var(--coral-dark); font-size:.8rem; font-weight:800; letter-spacing:.12em; }
+    #symbol-panel h1 { margin:0; font-size:clamp(1.9rem,5vw,3.05rem); letter-spacing:-.045em; line-height:1.08; }
+    .symbol-intro { margin:10px 0 0; color:var(--muted); font-size:.94rem; }
+    .back-link { display:inline-block; margin-top:10px; color:#15588d; font-size:.88rem; font-weight:800; text-underline-offset:3px; }
+    .symbol-reset-button { flex:0 0 auto; padding:9px 13px; border:1px solid #ccd5df; border-radius:999px; color:var(--ink); background:transparent; font-weight:700; cursor:pointer; }.symbol-reset-button:hover { background:#f1eee7; }
+    .controls { padding:14px clamp(18px,4vw,48px); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 20px; border-block:1px solid #d8e4ec; background:#f7fbfe; }
+    .control-group { display:flex; align-items:center; gap:5px; margin:0; padding:0; border:0; }.control-group legend { float:left; margin-right:4px; color:#58718a; font-size:.74rem; font-weight:800; }
+    .choice-button { min-height:36px; padding:6px 12px; border:1px solid #cbdce8; border-radius:999px; color:#34526e; background:#fff; font-size:.8rem; font-weight:800; cursor:pointer; }.choice-button:hover { background:#edf7ff; }.choice-button[aria-selected="true"],.choice-button.is-active { border-color:#79aed7; color:#15588d; background:#eaf5fd; }
+    .status-strip { padding:11px clamp(20px,5vw,48px); display:grid; grid-template-columns:repeat(3,1fr); gap:0; background:#ecf4fa; border-bottom:1px solid #d8e4ec; }.status-strip div { min-width:0; padding:0 18px; border-left:1px solid #cbdce8; text-align:center; }.status-strip div:first-child { border-left:0; }.status-strip span { display:block; margin-bottom:2px; color:#58718a; font-size:.7rem; font-weight:700; }.status-strip strong { font-size:clamp(.98rem,2.4vw,1.25rem); }
+    .card-stage { padding:clamp(22px,4vw,36px) clamp(16px,5vw,48px) 18px; }
+    .symbol-card { min-height:350px; display:grid; align-content:start; gap:14px; padding:24px; border:1px solid #dbe2e8; border-radius:22px; background:linear-gradient(150deg,#fff 0%,#fffdf8 70%,#fff5e9 100%); text-align:center; box-shadow:0 9px 24px rgba(35,51,72,.08); }
+    .question-prompt { margin:0; color:var(--muted); font-size:.88rem; font-weight:800; }
+    .symbol-display { min-height:150px; display:grid; place-items:center; color:var(--ink); font-family:"Noto Music","Bravura Text","Segoe UI Symbol","Apple Symbols",serif; }
+    .visual-glyph,.visual-compound { font-size:clamp(4.8rem,13vw,8.8rem); line-height:1; white-space:pre; }.visual-text { font-size:clamp(4rem,12vw,7.5rem); font-weight:700; line-height:1.1; white-space:pre; }.visual-term { max-width:100%; font-family:Georgia,"Yu Mincho",serif; font-size:clamp(3.2rem,10vw,6.8rem); font-weight:700; line-height:1.12; overflow-wrap:anywhere; }.visual-term.is-long { font-size:clamp(2.2rem,8vw,5rem); }.visual-dynamic { font-family:Georgia,"Times New Roman",serif; font-size:clamp(5rem,14vw,9rem); font-style:italic; font-weight:700; line-height:1; }
+    .visual-time { position:relative; display:grid; line-height:.75; font-family:"Times New Roman",Times,serif; font-variant-numeric:lining-nums tabular-nums; font-size:clamp(4.5rem,12vw,7rem); font-weight:800; }.visual-time::after { content:""; position:absolute; left:-.08em; right:-.08em; top:50%; height:.035em; border-radius:999px; background:currentColor; transform:translateY(-50%); }.visual-time span { display:block; }
+    .visual-staff { position:relative; width:min(76vw,360px); height:150px; }.visual-staff .staff-line { position:absolute; left:10px; right:10px; height:3px; background:var(--line); }.visual-staff .staff-line:nth-child(1){top:24px}.visual-staff .staff-line:nth-child(2){top:48px}.visual-staff .staff-line:nth-child(3){top:72px}.visual-staff .staff-line:nth-child(4){top:96px}.visual-staff .staff-line:nth-child(5){top:120px}.visual-staff .ledger { position:absolute; left:50%; top:142px; width:70px; height:3px; background:var(--line); transform:translateX(-50%); }
+    .visual-hairpin { position:relative; width:min(62vw,260px); height:92px; }.visual-hairpin::before,.visual-hairpin::after { content:""; position:absolute; top:44px; left:0; width:100%; height:4px; border-radius:3px; background:var(--line); }.visual-hairpin.crescendo::before { transform:rotate(-10deg); transform-origin:left center; }.visual-hairpin.crescendo::after { transform:rotate(10deg); transform-origin:left center; }.visual-hairpin.decrescendo::before { transform:rotate(10deg); transform-origin:right center; }.visual-hairpin.decrescendo::after { transform:rotate(-10deg); transform-origin:right center; }
+    .music-svg { width:min(78vw,460px); height:180px; display:block; overflow:visible; color:var(--ink); }
+    .symbol-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .symbol-gallery-item { min-width:0; padding:16px; display:grid; align-content:start; gap:7px; border:1px solid #dbe2e8; border-radius:16px; background:linear-gradient(150deg,#fff 0%,#fffdf8 100%); box-shadow:0 5px 14px rgba(35,51,72,.06); }
+    .symbol-gallery-visual { min-height:116px; overflow:hidden; }
+    .symbol-gallery-visual .music-svg { width:100%; max-width:240px; height:112px; }
+    .symbol-gallery-visual .visual-glyph,.symbol-gallery-visual .visual-compound,.symbol-gallery-visual .visual-text { font-size:clamp(3rem,7vw,5rem); }
+    .symbol-gallery-visual .visual-term { font-size:clamp(2rem,5vw,3.3rem); }.symbol-gallery-visual .visual-term.is-long { font-size:clamp(1.6rem,4vw,2.5rem); }
+    .symbol-gallery-visual .visual-dynamic { font-size:clamp(3.4rem,8vw,5.4rem); }.symbol-gallery-visual .visual-time { font-size:3.7rem; }
+    .symbol-gallery-visual .visual-staff { width:220px; height:112px; }.symbol-gallery-visual .visual-staff .staff-line:nth-child(1){top:12px}.symbol-gallery-visual .visual-staff .staff-line:nth-child(2){top:32px}.symbol-gallery-visual .visual-staff .staff-line:nth-child(3){top:52px}.symbol-gallery-visual .visual-staff .staff-line:nth-child(4){top:72px}.symbol-gallery-visual .visual-staff .staff-line:nth-child(5){top:92px}.symbol-gallery-visual .visual-staff .ledger { top:106px; width:54px; }
+    .symbol-gallery-visual .visual-hairpin { width:200px; height:78px; }.symbol-gallery-visual .visual-hairpin::before,.symbol-gallery-visual .visual-hairpin::after { top:37px; }
+    .symbol-gallery-name { margin:0; color:var(--ink); font-size:1.08rem; line-height:1.35; }.symbol-gallery-detail { margin:0; color:#52677d; font-size:.82rem; line-height:1.5; }.symbol-gallery-detail strong { color:#34526e; }
+    .segno-icon { display:inline-block; width:1.45em; height:1.45em; margin-inline:.1em; color:currentColor; vertical-align:-.34em; }
+    .answer-panel { max-width:720px; margin:0 auto; padding:20px clamp(18px,4vw,32px); border:1px solid #bcd7ca; border-radius:16px; background:#f0f9f3; text-align:left; }.answer-panel h2 { margin:0 0 13px; color:#176849; font-size:clamp(1.35rem,4vw,1.8rem); }.answer-list { margin:0; display:grid; grid-template-columns:auto 1fr; gap:8px 12px; }.answer-list dt { color:#4e667a; font-size:.78rem; font-weight:800; }.answer-list dd { margin:0; color:var(--ink); font-size:.96rem; font-weight:650; line-height:1.55; }
+    .symbol-completion { min-height:350px; padding:34px; display:grid; place-items:center; align-content:center; gap:12px; border:1px solid #b9dcc8; border-radius:22px; color:#176849; background:#edf9f1; text-align:center; }.symbol-completion strong { font-size:clamp(1.7rem,5vw,2.4rem); }.symbol-completion p { margin:0; color:#426a57; }
+    .action-row { min-height:88px; padding:15px clamp(20px,5vw,48px) 22px; display:flex; align-items:center; justify-content:space-between; gap:18px; }.action-message { margin:0; color:var(--muted); font-size:.9rem; font-weight:750; }.main-button { flex:0 0 auto; padding:12px 17px; border:0; border-radius:11px; color:#fff; background:var(--coral); font-weight:900; cursor:pointer; box-shadow:0 3px 0 var(--coral-dark); }.main-button:hover { background:#df594b; }.main-button kbd { margin-left:8px; padding:2px 5px; border:1px solid currentColor; border-radius:4px; font-family:inherit; font-size:.68rem; opacity:.7; }
+    .notes-and-sources { width:min(100%,900px); padding:0 5px; color:#68758a; font-size:.76rem; line-height:1.55; }.notes-and-sources p { margin:0 0 7px; }.sources { margin:0; padding-left:20px; }.sources a { color:#315f88; overflow-wrap:anywhere; }
+    @media (max-width:600px) { .symbol-practice-card { border-radius:20px; }.symbol-card-header { gap:10px; }.symbol-reset-button { padding:8px 10px; font-size:.78rem; }.controls { align-items:stretch; justify-content:flex-start; }.control-group { width:100%; justify-content:center; }.control-group legend { width:54px; }.choice-button { flex:1; padding-inline:7px; }.status-strip div { padding-inline:6px; }.symbol-card { min-height:300px; padding:18px 10px; }.symbol-display { min-height:130px; }.symbol-gallery { grid-template-columns:1fr; }.symbol-gallery-visual { min-height:116px; }.answer-list { grid-template-columns:1fr; gap:2px; }.answer-list dd { margin-bottom:7px; }.action-row { align-items:flex-start; flex-direction:column; }.main-button { align-self:flex-end; } }
+    @media (max-width:390px) { .symbol-app-shell { padding-inline:8px; }.symbol-card-header { padding-inline:16px; }.controls,.status-strip,.card-stage,.action-row { padding-inline:12px; }.choice-button { font-size:.72rem; }.music-svg { width:min(84vw,460px); height:170px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+
   </style>
 </head>
 <body>
   <main class="app-shell">
-    <section class="practice-card" aria-labelledby="page-title">
+    <nav class="learning-tabs" role="tablist" aria-label="学習内容">
+      <button class="learning-tab" id="note-learning-tab" type="button" role="tab" aria-selected="true" aria-controls="note-panel">音名トレーニング</button>
+      <button class="learning-tab" id="symbol-learning-tab" type="button" role="tab" aria-selected="false" aria-controls="symbol-panel">音楽記号・用語</button>
+    </nav>
+    <section class="learning-panel" id="note-panel" role="tabpanel" aria-labelledby="note-learning-tab">
+      <section class="practice-card" aria-labelledby="page-title">
       <header class="card-header"><div><p class="eyebrow">音符よみ トレーニング</p><h1 id="page-title">この音は何？</h1><p class="intro">ト音記号のドから高いドまで。見て、聴いて、答えよう。</p></div><button class="reset-button" id="reset-button" type="button">最初から</button></header>
       <section class="score-strip" aria-label="学習の記録"><div><span>正解</span><strong id="score-correct">0 / 0</strong></div><div><span>正答率</span><strong id="score-rate">0%</strong></div><div><span>連続正解</span><strong id="score-streak">0</strong></div><div><span>自己ベスト</span><strong id="score-best">0</strong></div><div><span>進捗</span><strong id="score-progress">0/10</strong></div></section>
       <section class="settings-panel" aria-label="出題設定">
-        <fieldset class="setting-group"><legend>正解後</legend><label><input type="radio" name="advance" value="auto" checked>自動</label><label><input type="radio" name="advance" value="manual">手動</label></fieldset>
-        <fieldset class="setting-group"><legend>問題数</legend><label><input type="radio" name="question-count" value="10" checked>10問</label><label><input type="radio" name="question-count" value="20">20問</label><label><input type="radio" name="question-count" value="infinity">無制限</label></fieldset>
+        <fieldset class="setting-group"><legend>学習方法</legend><label><input type="radio" name="study-mode" value="answer" checked>回答する</label><label><input type="radio" name="study-mode" value="view">答えを見る</label><label><input type="radio" name="study-mode" value="auto-view">自動で答え</label></fieldset>
+        <fieldset class="setting-group" id="advance-setting"><legend>正解後</legend><label><input type="radio" name="advance" value="auto" checked>自動</label><label><input type="radio" name="advance" value="manual">手動</label></fieldset>
+        <fieldset class="setting-group" id="tempo-setting" hidden><legend>速度記号</legend><select id="tempo-bpm" aria-label="自動学習の速度記号"><option value="40">Largo ♩=40</option><option value="60">Adagio ♩=60</option><option value="80" selected>Andante ♩=80</option><option value="100">Moderato ♩=100</option><option value="120">Allegro ♩=120</option><option value="160">Presto ♩=160</option></select></fieldset>
+        <fieldset class="setting-group"><legend>セット数</legend><label><input type="radio" name="question-count" value="10" checked>10セット</label><label><input type="radio" name="question-count" value="20">20セット</label><label><input type="radio" name="question-count" value="infinity">無制限</label></fieldset>
+        <fieldset class="setting-group"><legend>同時表示</legend><select id="display-count" aria-label="同時に表示する音符数"><option value="1" selected>1個</option><option value="2">2個</option><option value="3">3個</option><option value="4">4個</option><option value="8">8個</option><option value="12">12個</option><option value="16">16個</option></select></fieldset>
         <fieldset class="setting-group"><legend>表記</legend><label><input type="radio" name="notation" value="solfege" checked>ドレミ</label><label><input type="radio" name="notation" value="letter">CDE</label></fieldset>
       </section>
-      <div class="question-area"><p class="question-label">五線譜の音を読んでみよう</p><div class="staff-wrap" id="staff" role="img" aria-label="ト音記号の五線譜に表示された音符"><span class="clef" aria-hidden="true">𝄞</span><span class="staff-line line-1" aria-hidden="true"></span><span class="staff-line line-2" aria-hidden="true"></span><span class="staff-line line-3" aria-hidden="true"></span><span class="staff-line line-4" aria-hidden="true"></span><span class="staff-line line-5" aria-hidden="true"></span><span class="note" id="note" aria-hidden="true"><span class="note-head"></span><span class="note-stem"></span></span></div><button class="listen-button" id="listen-button" type="button" aria-label="表示中の音を聴く。スペースキーでも再生できます"><span aria-hidden="true">♪</span> 音を聴く <kbd>Space</kbd></button></div>
-      <div class="answer-section"><p class="answer-prompt">答えを選んでください <span>（キー 1〜8 でも回答できます）</span></p><div class="answer-grid" id="answer-grid" role="group" aria-label="音名を選ぶ"></div></div>
+      <div class="question-area"><p class="question-label" id="question-label">五線譜の音を左から順に読んでみよう</p><div class="staff-scroll" id="staff-scroll"><div class="staff-wrap" id="staff" role="img" aria-label="ト音記号の五線譜に表示された音符"><span class="clef" aria-hidden="true">𝄞</span><span class="staff-line line-1" aria-hidden="true"></span><span class="staff-line line-2" aria-hidden="true"></span><span class="staff-line line-3" aria-hidden="true"></span><span class="staff-line line-4" aria-hidden="true"></span><span class="staff-line line-5" aria-hidden="true"></span></div></div><button class="listen-button" id="listen-button" type="button" aria-label="現在回答中の音を聴く。スペースキーでも再生できます"><span aria-hidden="true">♪</span> 音を聴く <kbd>Space</kbd></button></div>
+      <div class="answer-section" id="answer-section"><p class="answer-prompt">答えを選んでください <span>（キー 1〜8 でも回答できます）</span></p><div class="answer-grid" id="answer-grid" role="group" aria-label="音名を選ぶ"></div></div>
       <section class="completion" id="completion" hidden aria-live="polite"><strong>セッション完了！</strong><span id="completion-result"></span></section>
       <div class="feedback-row" id="feedback" aria-live="polite" aria-atomic="true"><div class="feedback-copy"><p id="feedback-text">ヒント：ドは五線の下の加線と、第3間にもあります。</p><p class="explanation" id="explanation-text"></p></div><button class="next-button" id="next-button" type="button" disabled>次へ <span aria-hidden="true">→</span><kbd>Enter</kbd></button></div>
+      </section>
+      <p class="footer-note">まちがえた音は、次の問題で少し出やすくなります。</p>
     </section>
-    <p class="footer-note">まちがえた音は、次の問題で少し出やすくなります。</p>
+    <section class="learning-panel symbol-panel-shell" id="symbol-panel" role="tabpanel" aria-labelledby="symbol-learning-tab" hidden>
+
+    <section class="symbol-practice-card" aria-labelledby="symbol-page-title">
+      <header class="symbol-card-header"><div><p class="symbol-eyebrow">音楽のきまりを覚えよう</p><h1 id="symbol-page-title">音楽記号フラッシュカード</h1><p class="symbol-intro">記号や用語を見て、意味と読み方を確認できます。</p></div><button class="symbol-reset-button" id="symbol-reset-button" type="button">最初から</button></header>
+      <section class="controls" aria-label="カード設定">
+        <fieldset class="control-group" role="tablist" aria-label="学習段階"><legend>カード</legend><button class="choice-button" type="button" role="tab" data-deck="elementary" aria-selected="true">小学校 37枚</button><button class="choice-button" type="button" role="tab" data-deck="middle" aria-selected="false">中学校 27枚</button><button class="choice-button" type="button" role="tab" data-deck="repeat" aria-selected="false">反復記号 7枚</button></fieldset>
+        <fieldset class="control-group" id="symbol-order-group"><legend>並び</legend><button class="choice-button is-active" type="button" data-order="sequential" aria-pressed="true">順番</button><button class="choice-button" type="button" data-order="shuffle" aria-pressed="false">シャッフル</button></fieldset>
+        <fieldset class="control-group"><legend>表示</legend><button class="choice-button is-active" type="button" data-symbol-view="card" aria-pressed="true">カード</button><button class="choice-button" type="button" data-symbol-view="list" aria-pressed="false">一覧</button></fieldset>
+      </section>
+      <section class="status-strip" aria-label="現在のカード"><div><span>学習段階</span><strong id="symbol-deck-label">小学校</strong></div><div><span>カテゴリ</span><strong id="symbol-category-label">音符</strong></div><div><span>進捗</span><strong id="symbol-progress-label">1 / 37</strong></div></section>
+      <div class="card-stage">
+        <article class="symbol-card" id="symbol-card"><p class="question-prompt">この記号・用語は何でしょう？</p><div class="symbol-display" id="symbol-display" role="img" aria-label="音楽記号の問題"></div><section class="answer-panel" id="symbol-answer-panel" hidden aria-live="polite"><h2 id="symbol-answer-name"></h2><dl class="answer-list"><dt>読み方</dt><dd id="symbol-answer-reading"></dd><dt>意味</dt><dd id="symbol-answer-meaning"></dd><dt>覚え方</dt><dd id="symbol-answer-tip"></dd></dl></section></article>
+        <section class="symbol-completion" id="symbol-completion" hidden aria-live="polite"><strong>すべて確認できました！</strong><p id="symbol-completion-text"></p></section>
+        <section class="symbol-gallery" id="symbol-gallery" role="list" aria-label="音楽記号・用語の一覧" hidden></section>
+      </div>
+      <div class="action-row" id="symbol-action-row" aria-live="polite" aria-atomic="true"><p class="action-message" id="symbol-action-message">記号を考えてから答えを見ましょう。</p><button class="main-button" id="symbol-main-button" type="button">答えを見る <kbd>Enter</kbd></button></div>
+    </section>
+    <aside class="notes-and-sources" aria-label="注記と出典"><p>注：音符・休符の拍数は4分音符を1拍とした場合の相対的な長さです。実際の長さは拍子や速度によって変わります。</p><details><summary>出典</summary><ul class="sources"><li><a href="https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387017_007.pdf">文部科学省 小学校学習指導要領解説 音楽編</a></li><li><a href="https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387018_006.pdf">文部科学省 中学校学習指導要領解説 音楽編</a></li><li><a href="https://www.kyogei.co.jp/data_room/material/">教育芸術社 フリー素材集</a></li><li><a href="https://store.kyogei.co.jp/document/41018_sample.pdf">教育芸術社 基礎学習サンプル</a></li><li><a href="https://sheetmusic.jp.yamaha.com/blogs/how-to/read-sheet-music-05">Yamaha タイ・スラー・スタッカート・テヌート</a></li><li><a href="https://sheetmusic.jp.yamaha.com/blogs/how-to/read-sheet-music-07">Yamaha D.C.・D.S.</a></li></ul></details></aside>
+      </section>
   </main>
   <script>
     "use strict";
@@ -65,9 +146,17 @@
     ];
 
     const HIGH_SCORE_KEY = "music-flashcards-best-streak";
+    const DISPLAY_COUNTS = [1, 2, 3, 4, 8, 12, 16];
+    let activeLearningMode = "note";
+    const practiceCard = document.querySelector(".practice-card");
     const staff = document.querySelector("#staff");
-    const noteElement = document.querySelector("#note");
+    const staffScroll = document.querySelector("#staff-scroll");
     const answerGrid = document.querySelector("#answer-grid");
+    const answerSection = document.querySelector("#answer-section");
+    const advanceSetting = document.querySelector("#advance-setting");
+    const tempoSetting = document.querySelector("#tempo-setting");
+    const questionLabel = document.querySelector("#question-label");
+    const listenButton = document.querySelector("#listen-button");
     const feedbackText = document.querySelector("#feedback-text");
     const explanationText = document.querySelector("#explanation-text");
     const nextButton = document.querySelector("#next-button");
@@ -79,20 +168,27 @@
     const scoreBest = document.querySelector("#score-best");
     const scoreProgress = document.querySelector("#score-progress");
 
-    let currentNote = NOTES[0];
-    let selectedId = null;
-    let isCorrect = null;
+    let currentNotes = [];
+    let currentNoteIndex = 0;
+    let answerResults = [];
+    let notePositions = [];
     let correctCount = 0;
     let attemptCount = 0;
+    let completedSetCount = 0;
     let streak = 0;
     let bestStreak = safeBestStreak();
     let weights = {};
     let autoAdvanceTimer = null;
+    let autoStudyTimer = null;
     let audioContext = null;
     let advanceMode = "auto";
+    let studyMode = "answer";
+    let tempoBpm = 80;
     let questionLimit = 10;
+    let displayCount = 1;
     let notation = "solfege";
     let sessionComplete = false;
+    let viewAnswersVisible = false;
 
     function safeBestStreak() {
       try { return Number.parseInt(window.localStorage.getItem(HIGH_SCORE_KEY) || "0", 10) || 0; } catch { return 0; }
@@ -106,12 +202,32 @@
       if (autoAdvanceTimer !== null) { window.clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
     }
 
+    function clearAutoStudyTimer() {
+      if (autoStudyTimer !== null) { window.clearTimeout(autoStudyTimer); autoStudyTimer = null; }
+    }
+
+    function isReviewMode() { return studyMode === "view" || studyMode === "auto-view"; }
+
+    function autoStudyDelay() { return 240000 / tempoBpm; }
+
+    function scheduleAutoStudy() {
+      clearAutoStudyTimer();
+      if (studyMode !== "auto-view" || sessionComplete || viewAnswersVisible) return;
+      autoStudyTimer = window.setTimeout(() => {
+        autoStudyTimer = null;
+        advanceQuestion();
+      }, autoStudyDelay());
+    }
+
     function displayName(item) {
       if (notation === "letter") return item.id;
       if (item.octaveLabel === "低") return "低いド";
       if (item.octaveLabel === "高") return "高いド";
       return item.solfege;
     }
+
+    function getCurrentNote() { return currentNotes[currentNoteIndex]; }
+    function getCurrentResult() { return answerResults[currentNoteIndex]; }
 
     function pickNextNote(previousId) {
       const candidates = NOTES.filter((item) => item.id !== previousId);
@@ -124,38 +240,131 @@
       return candidates[candidates.length - 1];
     }
 
+    function createNoteSet(previousSetLastId = null) {
+      const notes = [];
+      let previousId = previousSetLastId;
+      for (let index = 0; index < displayCount; index += 1) {
+        const nextNote = pickNextNote(previousId);
+        notes.push(nextNote);
+        previousId = nextNote.id;
+      }
+      return notes;
+    }
+
+    function staffWidthForCount(count) {
+      return count === 1 ? 580 : Math.max(660, 250 + (count - 1) * 68);
+    }
+
+    function createNotePositions(count, staffWidth) {
+      if (count === 1) return [Math.round(staffWidth * (0.45 + Math.random() * 0.16))];
+      const firstX = 180;
+      const lastX = staffWidth - 70;
+      return Array.from({ length: count }, (_, index) => firstX + ((lastX - firstX) * index) / (count - 1));
+    }
+
+    function startNoteSet(previousSetLastId = null) {
+      const staffWidth = staffWidthForCount(displayCount);
+      currentNotes = createNoteSet(previousSetLastId);
+      currentNoteIndex = 0;
+      answerResults = currentNotes.map(() => ({ selectedId: null, status: "unanswered" }));
+      notePositions = createNotePositions(displayCount, staffWidth);
+    }
+
     function renderStats() {
       const rate = attemptCount ? Math.round((correctCount / attemptCount) * 100) : 0;
-      scoreCorrect.textContent = `${correctCount} / ${attemptCount}`;
-      scoreRate.textContent = `${rate}%`;
-      scoreStreak.textContent = String(streak);
+      scoreCorrect.textContent = isReviewMode() ? "—" : `${correctCount} / ${attemptCount}`;
+      scoreRate.textContent = isReviewMode() ? "—" : `${rate}%`;
+      scoreStreak.textContent = isReviewMode() ? "—" : String(streak);
       scoreBest.textContent = String(bestStreak);
-      scoreProgress.textContent = questionLimit === Infinity ? `${attemptCount}/∞` : `${attemptCount}/${questionLimit}`;
+      scoreProgress.textContent = questionLimit === Infinity ? `${completedSetCount}/∞` : `${completedSetCount}/${questionLimit}`;
     }
 
     function renderQuestion() {
-      staff.style.setProperty("--note-y", `${currentNote.staffY}px`);
-      staff.style.setProperty("--note-x", `${38 + Math.round(Math.random() * 28)}%`);
-      noteElement.className = `note note--${currentNote.stemDirection}`;
-      staff.querySelectorAll(".ledger-line").forEach((line) => line.remove());
-      (currentNote.ledgerLines || []).forEach((y) => {
-        const ledger = document.createElement("span");
-        ledger.className = "ledger-line";
-        ledger.style.setProperty("--ledger-y", `${y}px`);
-        ledger.setAttribute("aria-hidden", "true");
-        staff.insertBefore(ledger, noteElement);
+      const staffWidth = staffWidthForCount(displayCount);
+      staff.style.setProperty("--staff-width", `${staffWidth}px`);
+      practiceCard.style.setProperty("--card-target-width", `${Math.min(1500, Math.max(820, staffWidth + 150))}px`);
+      staff.querySelectorAll(".note,.ledger-line,.group-divider,.note-answer-label").forEach((element) => element.remove());
+
+      if (displayCount > 4) {
+        for (let boundary = 4; boundary < displayCount; boundary += 4) {
+          const divider = document.createElement("span");
+          divider.className = "group-divider";
+          divider.style.setProperty("--divider-x", `${(notePositions[boundary - 1] + notePositions[boundary]) / 2}px`);
+          divider.setAttribute("aria-hidden", "true");
+          staff.appendChild(divider);
+        }
+      }
+
+      currentNotes.forEach((item, index) => {
+        const result = answerResults[index];
+        let stateClass = "";
+        if (studyMode === "answer") {
+          if (result.status === "correct") stateClass = "is-correct";
+          else if (result.status === "wrong") stateClass = "is-wrong";
+          else if (displayCount > 1 && index === currentNoteIndex) stateClass = "is-current";
+        }
+        const noteX = notePositions[index];
+
+        (item.ledgerLines || []).forEach((y) => {
+          const ledger = document.createElement("span");
+          ledger.className = `ledger-line ${stateClass}`.trim();
+          ledger.style.setProperty("--ledger-y", `${y}px`);
+          ledger.style.setProperty("--note-x", `${noteX}px`);
+          ledger.setAttribute("aria-hidden", "true");
+          staff.appendChild(ledger);
+        });
+
+        const note = document.createElement("span");
+        note.className = `note note--${item.stemDirection} ${stateClass}`.trim();
+        note.dataset.index = String(index);
+        note.style.setProperty("--note-y", `${item.staffY}px`);
+        note.style.setProperty("--note-x", `${noteX}px`);
+        note.setAttribute("aria-hidden", "true");
+        const noteHead = document.createElement("span");
+        noteHead.className = "note-head";
+        const noteStem = document.createElement("span");
+        noteStem.className = "note-stem";
+        note.append(noteHead, noteStem);
+        staff.appendChild(note);
+
+        if (isReviewMode() && viewAnswersVisible) {
+          const answerLabel = document.createElement("span");
+          answerLabel.className = `note-answer-label${displayCount <= 4 ? " is-large" : ""}`;
+          answerLabel.style.setProperty("--note-x", `${noteX}px`);
+          answerLabel.textContent = displayName(item);
+          answerLabel.setAttribute("aria-hidden", "true");
+          staff.appendChild(answerLabel);
+        }
+      });
+
+      if (isReviewMode() && viewAnswersVisible) {
+        staff.setAttribute("aria-label", `ト音記号の五線譜に音符が${currentNotes.length}個表示され、答えも表示されています。答えは左から、${currentNotes.map(displayName).join("、")}です。`);
+      } else if (isReviewMode()) {
+        staff.setAttribute("aria-label", `ト音記号の五線譜に音符が${currentNotes.length}個表示されています。答えはまだ表示されていません。`);
+      } else {
+        staff.setAttribute("aria-label", `ト音記号の五線譜に音符が${currentNotes.length}個表示されています。左から${currentNoteIndex + 1}番目を回答中です。`);
+      }
+      window.requestAnimationFrame(() => {
+        if (isReviewMode()) { staffScroll.scrollTo({ left: 0, behavior: "auto" }); return; }
+        const activeNote = staff.querySelector(`.note[data-index="${currentNoteIndex}"]`);
+        if (!activeNote) return;
+        const targetLeft = activeNote.offsetLeft - staffScroll.clientWidth / 2;
+        staffScroll.scrollTo({ left: Math.max(0, targetLeft), behavior: "auto" });
       });
     }
 
     function renderAnswers() {
       answerGrid.replaceChildren();
+      if (isReviewMode()) return;
+      const currentNote = getCurrentNote();
+      const currentResult = getCurrentResult();
       NOTES.forEach((item, index) => {
         const button = document.createElement("button");
-        const selected = selectedId === item.id;
-        const isAnswer = selectedId !== null && item.id === currentNote.id;
+        const selected = currentResult.selectedId === item.id;
+        const isAnswer = currentResult.selectedId !== null && item.id === currentNote.id;
         button.type = "button";
-        button.className = `answer-button${selected ? " is-selected" : ""}${isAnswer ? " is-correct" : ""}${selected && isCorrect === false ? " is-wrong" : ""}`;
-        button.disabled = selectedId !== null || sessionComplete;
+        button.className = `answer-button${selected ? " is-selected" : ""}${isAnswer ? " is-correct" : ""}${selected && currentResult.status === "wrong" ? " is-wrong" : ""}`;
+        button.disabled = currentResult.selectedId !== null || sessionComplete;
         button.setAttribute("aria-label", `${displayName(item)}、キー ${index + 1}`);
 
         const keyHint = document.createElement("span");
@@ -170,7 +379,7 @@
           octave.textContent = item.octaveLabel;
           button.append(octave);
         }
-        button.addEventListener("click", () => answer(item));
+        button.addEventListener("click", () => submitAnswer(item));
         answerGrid.appendChild(button);
       });
     }
@@ -178,11 +387,36 @@
     function renderFeedback() {
       completion.hidden = !sessionComplete;
 
-      if (isCorrect === null) {
+      if (isReviewMode()) {
+        feedbackText.className = "";
+        explanationText.textContent = "";
+        nextButton.disabled = false;
+        if (sessionComplete) {
+          feedbackText.textContent = "確認が終わりました。";
+          const totalNotes = questionLimit * displayCount;
+          completionResult.textContent = `${questionLimit}セット・合計${totalNotes}音を確認しました。`;
+          nextButton.textContent = "もう一度";
+          nextButton.setAttribute("aria-label", "同じ同時表示数とセット数でもう一度始める");
+        } else if (viewAnswersVisible) {
+          feedbackText.textContent = studyMode === "auto-view" ? "同じ速度で次のセットへ自動進行します。" : "答えを確認できたら、次のセットへ進みましょう。";
+          nextButton.innerHTML = "次のセット <span aria-hidden=\"true\">→</span><kbd>Enter</kbd>";
+          nextButton.setAttribute("aria-label", "確認済みにして次のセットへ。Enterキーでも進めます");
+        } else {
+          feedbackText.textContent = studyMode === "auto-view" ? "選択した速度記号で答えを自動表示します。" : "音符を読んでから、答えを見て確認しましょう。";
+          nextButton.innerHTML = "答えを見る <span aria-hidden=\"true\">→</span><kbd>Enter</kbd>";
+          nextButton.setAttribute("aria-label", "このセットの答えを見る。Enterキーでも表示できます");
+        }
+        return;
+      }
+
+      const currentNote = getCurrentNote();
+      const currentResult = getCurrentResult();
+
+      if (currentResult.status === "unanswered") {
         feedbackText.className = "";
         feedbackText.textContent = "ヒント：ドは五線の下の加線と、第3間にもあります。";
         explanationText.textContent = "";
-      } else if (isCorrect) {
+      } else if (currentResult.status === "correct") {
         feedbackText.className = "feedback feedback--correct";
         feedbackText.textContent = `正解！ 正しい音は${displayName(currentNote)}です。`;
         explanationText.textContent = currentNote.explanation;
@@ -194,36 +428,67 @@
 
       if (sessionComplete) {
         const rate = attemptCount ? Math.round((correctCount / attemptCount) * 100) : 0;
-        completionResult.textContent = `${questionLimit}問中 ${correctCount}問正解（正答率 ${rate}%）`;
+        const totalNotes = questionLimit * displayCount;
+        completionResult.textContent = `${questionLimit}セット・合計${totalNotes}音中 ${correctCount}音正解（正答率 ${rate}%）`;
         nextButton.disabled = false;
         nextButton.textContent = "もう一度";
-        nextButton.setAttribute("aria-label", "同じ問題数でもう一度始める");
+        nextButton.setAttribute("aria-label", "同じ同時表示数とセット数でもう一度始める");
       } else {
-        nextButton.disabled = selectedId === null;
+        nextButton.disabled = currentResult.selectedId === null;
         nextButton.innerHTML = "次へ <span aria-hidden=\"true\">→</span><kbd>Enter</kbd>";
-        nextButton.setAttribute("aria-label", "次の問題へ。Enterキーでも進めます");
+        nextButton.setAttribute("aria-label", "次の音へ。Enterキーでも進めます");
       }
     }
 
-    function render() { renderQuestion(); renderAnswers(); renderFeedback(); renderStats(); }
+    function render() {
+      answerSection.hidden = isReviewMode();
+      advanceSetting.hidden = isReviewMode();
+      tempoSetting.hidden = studyMode !== "auto-view";
+      questionLabel.textContent = isReviewMode() ? (viewAnswersVisible ? "音符と、その下の答えを見て確認しよう" : "音符を読んでから、答えを確認しよう") : "五線譜の音を左から順に読んでみよう";
+      listenButton.setAttribute("aria-label", isReviewMode() ? "表示中の音を左から順に聴く。スペースキーでも再生できます" : "現在回答中の音を聴く。スペースキーでも再生できます");
+      renderQuestion(); renderAnswers(); renderFeedback(); renderStats();
+    }
 
-    function nextQuestion() {
+    function advanceQuestion() {
       clearAutoAdvance();
+      clearAutoStudyTimer();
       if (sessionComplete) {
         resetSession();
         return;
       }
-      currentNote = pickNextNote(currentNote.id);
-      selectedId = null;
-      isCorrect = null;
+      if (isReviewMode()) {
+        if (!viewAnswersVisible) {
+          viewAnswersVisible = true;
+          render();
+          scheduleAutoStudy();
+          return;
+        }
+        completedSetCount += 1;
+        sessionComplete = questionLimit !== Infinity && completedSetCount >= questionLimit;
+        if (!sessionComplete) {
+          startNoteSet(currentNotes[currentNotes.length - 1].id);
+          viewAnswersVisible = false;
+        }
+        render();
+        scheduleAutoStudy();
+        return;
+      }
+      if (getCurrentResult().selectedId === null) return;
+      if (currentNoteIndex < currentNotes.length - 1) {
+        currentNoteIndex += 1;
+      } else {
+        startNoteSet(currentNotes[currentNotes.length - 1].id);
+      }
       render();
     }
 
     function playVisualEffect(className) {
-      staff.classList.remove("is-pop", "is-shake");
-      void staff.offsetWidth;
-      staff.classList.add(className);
-      window.setTimeout(() => staff.classList.remove(className), 500);
+      const note = staff.querySelector(`.note[data-index="${currentNoteIndex}"]`);
+      if (!note) return;
+      note.classList.remove("is-pop", "is-shake");
+      void note.offsetWidth;
+      note.classList.add(className);
+      window.setTimeout(() => note.classList.remove(className), 500);
     }
 
     function getAudioContext() {
@@ -265,48 +530,67 @@
       }
     }
 
-    function answer(item) {
-      if (selectedId !== null || sessionComplete) return;
-      selectedId = item.id;
-      isCorrect = item.id === currentNote.id;
+    function submitAnswer(item) {
+      if (studyMode !== "answer") return;
+      const currentNote = getCurrentNote();
+      const currentResult = getCurrentResult();
+      if (currentResult.selectedId !== null || sessionComplete) return;
+      currentResult.selectedId = item.id;
+      currentResult.status = item.id === currentNote.id ? "correct" : "wrong";
+      const answerWasCorrect = currentResult.status === "correct";
       attemptCount += 1;
-      if (isCorrect) { correctCount += 1; streak += 1; } else { streak = 0; weights[currentNote.id] = (weights[currentNote.id] || 0) + 1; }
+      if (answerWasCorrect) { correctCount += 1; streak += 1; } else { streak = 0; weights[currentNote.id] = (weights[currentNote.id] || 0) + 1; }
       if (streak > bestStreak) { bestStreak = streak; saveBestStreak(bestStreak); }
-      sessionComplete = questionLimit !== Infinity && attemptCount >= questionLimit;
-      renderAnswers(); renderFeedback(); renderStats();
-      playFeedbackSound(isCorrect);
-      playVisualEffect(isCorrect ? "is-pop" : "is-shake");
-      if (isCorrect && advanceMode === "auto" && !sessionComplete) {
+      if (currentNoteIndex === currentNotes.length - 1) {
+        completedSetCount += 1;
+        sessionComplete = questionLimit !== Infinity && completedSetCount >= questionLimit;
+      }
+      render();
+      playFeedbackSound(answerWasCorrect);
+      playVisualEffect(answerWasCorrect ? "is-pop" : "is-shake");
+      if (answerWasCorrect && advanceMode === "auto" && !sessionComplete) {
         clearAutoAdvance();
-        autoAdvanceTimer = window.setTimeout(() => { autoAdvanceTimer = null; nextQuestion(); }, 1100);
+        autoAdvanceTimer = window.setTimeout(() => { autoAdvanceTimer = null; advanceQuestion(); }, 1100);
       }
     }
 
     function resetSession() {
       clearAutoAdvance();
-      currentNote = NOTES[0]; selectedId = null; isCorrect = null; correctCount = 0; attemptCount = 0; streak = 0; weights = {}; sessionComplete = false;
+      clearAutoStudyTimer();
+      correctCount = 0;
+      attemptCount = 0;
+      completedSetCount = 0;
+      streak = 0;
+      weights = {};
+      sessionComplete = false;
+      viewAnswersVisible = false;
+      startNoteSet();
       render();
+      scheduleAutoStudy();
     }
 
     function playNote() {
       const context = getAudioContext();
       if (!context) return;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const start = context.currentTime;
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(currentNote.frequency, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.72);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start(start); oscillator.stop(start + 0.75);
       if (context.state === "suspended") void context.resume();
+      const notesToPlay = isReviewMode() ? currentNotes : [getCurrentNote()];
+      const start = context.currentTime + 0.02;
+      notesToPlay.forEach((note, index) => {
+        const offset = isReviewMode() ? index * 0.5 : 0;
+        playTone(note.frequency, start + offset, isReviewMode() ? 0.42 : 0.72, isReviewMode() ? 0.15 : 0.18);
+      });
     }
 
-    document.querySelector("#listen-button").addEventListener("click", playNote);
+    listenButton.addEventListener("click", playNote);
     document.querySelector("#reset-button").addEventListener("click", resetSession);
-    nextButton.addEventListener("click", nextQuestion);
+    nextButton.addEventListener("click", advanceQuestion);
+
+    document.querySelectorAll('input[name="study-mode"]').forEach((input) => {
+      input.addEventListener("change", (event) => {
+        studyMode = event.target.value;
+        resetSession();
+      });
+    });
 
     document.querySelectorAll('input[name="advance"]').forEach((input) => {
       input.addEventListener("change", (event) => {
@@ -325,22 +609,510 @@
     document.querySelectorAll('input[name="notation"]').forEach((input) => {
       input.addEventListener("change", (event) => {
         notation = event.target.value;
-        renderAnswers();
-        renderFeedback();
+        render();
       });
     });
 
+    document.querySelector("#tempo-bpm").addEventListener("change", (event) => {
+      const nextTempo = Number(event.target.value);
+      if (![40, 60, 80, 100, 120, 160].includes(nextTempo)) return;
+      tempoBpm = nextTempo;
+      scheduleAutoStudy();
+    });
+
+    document.querySelector("#display-count").addEventListener("change", (event) => {
+      const nextDisplayCount = Number(event.target.value);
+      if (!DISPLAY_COUNTS.includes(nextDisplayCount)) return;
+      displayCount = nextDisplayCount;
+      resetSession();
+    });
+
     window.addEventListener("keydown", (event) => {
-      if (event.key >= "1" && event.key <= "8" && selectedId === null && !sessionComplete) { event.preventDefault(); answer(NOTES[Number(event.key) - 1]); return; }
-      if (event.code === "Space" && !(event.target instanceof HTMLButtonElement) && !(event.target instanceof HTMLInputElement)) { event.preventDefault(); playNote(); return; }
-      if (event.key === "Enter" && selectedId !== null) {
+      if (activeLearningMode !== "note") return;
+      const currentResult = getCurrentResult();
+      if (studyMode === "answer" && event.key >= "1" && event.key <= "8" && currentResult.selectedId === null && !sessionComplete) { event.preventDefault(); submitAnswer(NOTES[Number(event.key) - 1]); return; }
+      if (event.code === "Space" && !(event.target instanceof HTMLButtonElement) && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLSelectElement)) { event.preventDefault(); playNote(); return; }
+      if (event.key === "Enter" && (isReviewMode() || currentResult.selectedId !== null)) {
         const target = event.target;
         if (target instanceof HTMLButtonElement && !target.disabled) return;
-        event.preventDefault(); nextQuestion();
+        event.preventDefault(); advanceQuestion();
       }
     });
-    window.addEventListener("beforeunload", () => { clearAutoAdvance(); if (audioContext) audioContext.close(); });
-    render();
+
+    (function initializeSymbolCards() {
+      const symbolPanel = document.querySelector("#symbol-panel");
+
+
+    const ELEMENTARY_CARDS = [
+      { id:"E01", category:"音符", visual:{type:"note-svg",value:"whole",kind:"whole"}, name:"全音符", reading:"ぜんおんぷ", meaning:"4拍伸ばす", tip:"4分音符4つ分。" },
+      { id:"E02", category:"音符", visual:{type:"note-svg",value:"dotted-half",kind:"half",dotted:true}, name:"付点2分音符", reading:"ふてんにぶおんぷ", meaning:"3拍伸ばす", tip:"2分音符に、その半分の長さを足す。" },
+      { id:"E03", category:"音符", visual:{type:"note-svg",value:"half",kind:"half"}, name:"2分音符", reading:"にぶおんぷ", meaning:"2拍伸ばす", tip:"4分音符2つ分。" },
+      { id:"E04", category:"音符", visual:{type:"note-svg",value:"dotted-quarter",kind:"quarter",dotted:true}, name:"付点4分音符", reading:"ふてんしぶおんぷ", meaning:"1拍半伸ばす", tip:"4分音符＋8分音符。" },
+      { id:"E05", category:"音符", visual:{type:"note-svg",value:"quarter",kind:"quarter"}, name:"4分音符", reading:"しぶおんぷ", meaning:"1拍伸ばす", tip:"長さを比べる基準にしやすい音符。" },
+      { id:"E06", category:"音符", visual:{type:"note-svg",value:"dotted-eighth",kind:"eighth",dotted:true}, name:"付点8分音符", reading:"ふてんはちぶおんぷ", meaning:"4分の3拍伸ばす", tip:"8分音符＋16分音符。" },
+      { id:"E07", category:"音符", visual:{type:"note-svg",value:"eighth",kind:"eighth"}, name:"8分音符", reading:"はちぶおんぷ", meaning:"2分の1拍伸ばす", tip:"4分音符を2等分した長さ。" },
+      { id:"E08", category:"音符", visual:{type:"note-svg",value:"sixteenth",kind:"sixteenth"}, name:"16分音符", reading:"じゅうろくぶおんぷ", meaning:"4分の1拍伸ばす", tip:"4分音符を4等分した長さ。" },
+      { id:"E09", category:"リズム", visual:{type:"rhythm-svg",value:"dotted-eighth-sixteenth"}, name:"付点8分音符と16分音符", reading:"ふてんはちぶおんぷとじゅうろくぶおんぷ", meaning:"合わせて1拍", tip:"長い音の後に短い音が続く「タッカ」のようなリズム。" },
+      { id:"E10", category:"休符", visual:{type:"rest-svg",value:"quarter",kind:"quarter"}, name:"4分休符", reading:"しぶきゅうふ", meaning:"1拍休む", tip:"4分音符と同じ長さだけ音を出さない。" },
+      { id:"E11", category:"休符", visual:{type:"rest-svg",value:"eighth",kind:"eighth"}, name:"8分休符", reading:"はちぶきゅうふ", meaning:"2分の1拍休む", tip:"8分音符と同じ長さの休み。" },
+      { id:"E12", category:"音部記号", visual:{type:"clef-svg",value:"treble",kind:"treble"}, name:"ト音記号", reading:"トおんきごう", meaning:"第2線がト（G）の音であることを示す", tip:"高い音域の譜表でよく使う。" },
+      { id:"E13", category:"音部記号", visual:{type:"clef-svg",value:"bass",kind:"bass"}, name:"ヘ音記号", reading:"ヘおんきごう", meaning:"第4線がヘ（F）の音であることを示す", tip:"低い音域の譜表でよく使う。" },
+      { id:"E14", category:"譜表", visual:{type:"staff",value:"五線と加線"}, name:"五線と加線", reading:"ごせんとかせん", meaning:"音の高さを記す5本の線と、五線外へ足す短い線", tip:"線と線の間も音の位置になる。" },
+      { id:"E15", category:"小節", visual:{type:"barline-svg",value:"single",kind:"single"}, name:"縦線（小節線）", reading:"たてせん（しょうせつせん）", meaning:"小節と小節を区切る", tip:"拍子のまとまりごとに置かれる。" },
+      { id:"E16", category:"小節", visual:{type:"barline-svg",value:"final",kind:"final"}, name:"終止線", reading:"しゅうしせん", meaning:"曲や大きな部分の終わりを示す", tip:"細い線と太い線の組合せ。" },
+      { id:"E17", category:"変化記号", visual:{type:"text",value:"♯"}, name:"シャープ（嬰記号）", reading:"シャープ", meaning:"音を半音高くする", tip:"音符の直前にある臨時記号は、その小節内の同じ高さの音に原則有効。" },
+      { id:"E18", category:"変化記号", visual:{type:"text",value:"♭"}, name:"フラット（変記号）", reading:"フラット", meaning:"音を半音低くする", tip:"ピアノでは原則、すぐ左隣の鍵盤の高さ。" },
+      { id:"E19", category:"変化記号", visual:{type:"text",value:"♮"}, name:"ナチュラル（本位記号）", reading:"ナチュラル", meaning:"シャープやフラットの効果を取り消して元の高さに戻す", tip:"形は縦線2本がずれたように見える。" },
+      { id:"E20", category:"強弱", visual:{type:"dynamic",value:"f"}, name:"フォルテ", reading:"フォルテ", meaning:"強く", tip:"音量だけでなく曲に合う音色も考える。" },
+      { id:"E21", category:"強弱", visual:{type:"dynamic",value:"mf"}, name:"メッゾフォルテ", reading:"メッゾフォルテ", meaning:"やや強く", tip:"p・mp・mf・fの順に強くなる。" },
+      { id:"E22", category:"強弱", visual:{type:"dynamic",value:"p"}, name:"ピアノ", reading:"ピアノ", meaning:"弱く", tip:"楽器名のピアノと同じつづり。" },
+      { id:"E23", category:"強弱", visual:{type:"dynamic",value:"mp"}, name:"メッゾピアノ", reading:"メッゾピアノ", meaning:"やや弱く", tip:"pより少し強く、mfより弱い。" },
+      { id:"E24", category:"呼吸", visual:{type:"text",value:"∨"}, name:"ブレス記号", reading:"ブレス", meaning:"息継ぎや短い間を入れる", tip:"音楽の流れを止めすぎないように息を取る。" },
+      { id:"E25", category:"拍子", visual:{type:"time",value:"2/4",top:"2",bottom:"4"}, name:"4分の2拍子", reading:"しぶんのにびょうし", meaning:"1小節に4分音符が2つ入る拍子", tip:"2拍のまとまりを感じる。" },
+      { id:"E26", category:"拍子", visual:{type:"time",value:"3/4",top:"3",bottom:"4"}, name:"4分の3拍子", reading:"しぶんのさんびょうし", meaning:"1小節に4分音符が3つ入る拍子", tip:"3拍のまとまりを感じる。" },
+      { id:"E27", category:"拍子", visual:{type:"time",value:"4/4",top:"4",bottom:"4"}, name:"4分の4拍子", reading:"しぶんのよんびょうし", meaning:"1小節に4分音符が4つ入る拍子", tip:"4拍のまとまりを感じる。" },
+      { id:"E28", category:"拍子", visual:{type:"time",value:"6/8",top:"6",bottom:"8"}, name:"8分の6拍子", reading:"はちぶんのろくびょうし", meaning:"1小節に8分音符が6つ入る拍子", tip:"3つ＋3つの2拍のまとまりで感じることが多い。" },
+      { id:"E29", category:"強弱変化", visual:{type:"hairpin",value:"crescendo",direction:"crescendo"}, name:"クレシェンド", reading:"クレシェンド", meaning:"だんだん強く", tip:"時間の進行方向へ、狭い方から広い方へ開く。" },
+      { id:"E30", category:"強弱変化", visual:{type:"hairpin",value:"decrescendo",direction:"decrescendo"}, name:"デクレシェンド", reading:"デクレシェンド", meaning:"だんだん弱く", tip:"時間の進行方向へ、広い方から狭い方へ閉じる。" },
+      { id:"E31", category:"反復", visual:{type:"repeat-svg",value:"both"}, name:"反復記号", reading:"はんぷくきごう", meaning:"2つの反復記号で囲まれた部分を繰り返す", tip:"右側の記号まで来たら左側の記号へ戻る。左側がなければ曲の初めへ戻る。" },
+      { id:"E32", category:"反復", visual:{type:"endings-svg",value:"1-2"}, name:"1番括弧・2番括弧", reading:"いちばんかっこ・にばんかっこ", meaning:"1回目は1番括弧へ、繰り返した後は1番括弧を飛ばして2番括弧へ進む", tip:"反復記号と組み合わせて読む。" },
+      { id:"E33", category:"奏法", visual:{type:"tie-svg",value:"tie"}, name:"タイ", reading:"タイ", meaning:"同じ高さの2音をつなぎ、音の長さを合計する", tip:"2つ目の音は弾き直さない。" },
+      { id:"E34", category:"奏法", visual:{type:"slur-svg",value:"slur"}, name:"スラー", reading:"スラー", meaning:"高さの異なる音を、なめらかにつなげて演奏する", tip:"タイと違い、それぞれの音は発音する。" },
+      { id:"E35", category:"奏法", visual:{type:"articulation-svg",value:"accent",kind:"accent"}, name:"アクセント", reading:"アクセント", meaning:"その音を特に強調する", tip:"1音の強調で、だんだん強くする記号とは違う。" },
+      { id:"E36", category:"奏法", visual:{type:"articulation-svg",value:"staccato",kind:"staccato"}, name:"スタッカート", reading:"スタッカート", meaning:"音を短く切って演奏する", tip:"点が音符の上または下につく。" },
+      { id:"E37", category:"速度", visual:{type:"tempo-svg",value:"quarter=96"}, name:"速度記号（メトロノーム記号）", reading:"しぶおんぷ イコール きゅうじゅうろく", meaning:"4分音符を1分間に96回刻む速さ", tip:"数字が大きいほど速い。" }
+    ];
+
+    const MIDDLE_CARDS = [
+      { id:"M01", category:"基礎", visual:{type:"term",value:"拍"}, name:"拍", reading:"はく", meaning:"音楽の流れの中で等間隔に刻まれる時間の単位", tip:"拍を感じるとリズムや速度を合わせやすい。" },
+      { id:"M02", category:"基礎", visual:{type:"term",value:"拍子"}, name:"拍子", reading:"ひょうし", meaning:"拍のまとまりに見られる周期性", tip:"2拍子・3拍子・4拍子などのまとまりを感じる。" },
+      { id:"M03", category:"日本音楽", visual:{type:"term",value:"間",ruby:"ま"}, name:"間", reading:"ま", meaning:"日本の伝統音楽で、拍の頭から次の拍の頭までの時間的距離や休止", tip:"長さだけでなく、間が生む雰囲気や味わいも聴く。" },
+      { id:"M04", category:"日本音楽", visual:{type:"term",value:"序破急"}, name:"序破急", reading:"じょはきゅう", meaning:"はじめ・なか・おわりの3区分と、それに伴う様式や緩急の変化", tip:"序から破、急へ進む構成や、次第に速くなる変化に注目。" },
+      { id:"M05", category:"構成", visual:{type:"term",value:"フレーズ"}, name:"フレーズ", reading:"フレーズ", meaning:"音楽の流れの中で自然に区切られるまとまり", tip:"文のまとまりのように、息や旋律の方向を考える。" },
+      { id:"M06", category:"音組織", visual:{type:"term",value:"音階"}, name:"音階", reading:"おんかい", meaning:"音楽に使われる音を高さの順に並べたもの", tip:"長音階・短音階・日本の五音音階などがある。" },
+      { id:"M07", category:"音組織", visual:{type:"term",value:"調"}, name:"調", reading:"ちょう", meaning:"主音の高さと音階の種類を組み合わせたもの", tip:"ハ長調、イ短調のように表す。" },
+      { id:"M08", category:"音組織", visual:{type:"term",value:"和音"}, name:"和音", reading:"わおん", meaning:"高さの違う2つ以上の音が同時に鳴って生まれる響き", tip:"旋律との重なりや響きの違いを聴く。" },
+      { id:"M09", category:"構成", visual:{type:"term",value:"動機"}, name:"動機", reading:"どうき", meaning:"音楽を組み立てる最も小さな旋律やリズムのまとまり", tip:"短い動機が反復・変化して曲をつくる。" },
+      { id:"M10", category:"速度", visual:{type:"term",value:"Andante"}, name:"アンダンテ", reading:"アンダンテ", meaning:"歩くような速さで", tip:"固定BPMではなく、曲想を含む相対的な目安。" },
+      { id:"M11", category:"速度", visual:{type:"term",value:"Moderato"}, name:"モデラート", reading:"モデラート", meaning:"中くらいの速さで", tip:"AndanteとAllegroの間の目安。" },
+      { id:"M12", category:"速度", visual:{type:"term",value:"Allegro"}, name:"アレグロ", reading:"アレグロ", meaning:"速く", tip:"固定BPMではなく、快活な曲想を含む場合がある。" },
+      { id:"M13", category:"速度変化", visual:{type:"term",value:"rit."}, name:"リタルダンド", reading:"リタルダンド", meaning:"だんだん遅く", tip:"ritardandoの略。急に変えず徐々に遅くする。" },
+      { id:"M14", category:"速度変化", visual:{type:"term",value:"a tempo"}, name:"ア・テンポ", reading:"ア・テンポ", meaning:"もとの速さで", tip:"rit.やaccel.の後、基準のテンポへ戻す。" },
+      { id:"M15", category:"速度変化", visual:{type:"term",value:"accel."}, name:"アッチェレランド", reading:"アッチェレランド", meaning:"だんだん速く", tip:"accelerandoの略。徐々に速度を上げる。" },
+      { id:"M16", category:"奏法", visual:{type:"term",value:"legato"}, name:"レガート", reading:"レガート", meaning:"音と音を切らず、なめらかにつなげて", tip:"音の間に不必要なすき間をつくらない。" },
+      { id:"M17", category:"強弱", visual:{type:"dynamic",value:"pp"}, name:"ピアニッシモ", reading:"ピアニッシモ", meaning:"とても弱く", tip:"pよりさらに弱い。強弱は周囲との相対関係で考える。" },
+      { id:"M18", category:"強弱", visual:{type:"dynamic",value:"ff"}, name:"フォルティッシモ", reading:"フォルティッシモ", meaning:"とても強く", tip:"fよりさらに強い。音色まで乱暴にしない。" },
+      { id:"M19", category:"強弱変化", visual:{type:"term",value:"dim."}, name:"ディミヌエンド", reading:"ディミヌエンド", meaning:"だんだん弱く", tip:"diminuendoの略。音量を徐々に減らす。" },
+      { id:"M20", category:"反復", visual:{type:"term",value:"D.C."}, name:"ダ・カーポ", reading:"ダ・カーポ", meaning:"曲の初めへ戻る", tip:"戻った後はFineなどの終止指示を確認する。" },
+      { id:"M21", category:"反復", visual:{type:"term",value:"D.S."}, name:"ダル・セーニョ", reading:"ダル・セーニョ", meaning:"セーニョ記号へ戻る", tip:"D.C.は曲頭、D.S.はセーニョへ戻る。" },
+      { id:"M22", category:"奏法・表現", visual:{type:"fermata-svg",value:"fermata"}, name:"フェルマータ", reading:"フェルマータ", meaning:"音符や休符をほどよく延ばす", tip:"延ばす長さは固定ではなく、曲想や指揮に合わせる。" },
+      { id:"M23", category:"奏法", visual:{type:"articulation-svg",value:"tenuto",kind:"tenuto"}, name:"テヌート", reading:"テヌート", meaning:"音符の長さを十分に保つ", tip:"フェルマータのように自由に延長する記号ではない。" },
+      { id:"M24", category:"リズム", visual:{type:"triplet-svg",value:"triplet"}, name:"三連符", reading:"さんれんぷ", meaning:"通常2等分する長さを3等分した音符のまとまり", tip:"3つを均等に演奏する。" },
+      { id:"M25", category:"休符", visual:{type:"rest-line-svg",value:"half",kind:"half"}, name:"2分休符", reading:"にぶきゅうふ", meaning:"2分音符と同じ長さ休む", tip:"4分音符＝1拍なら2拍休む。" },
+      { id:"M26", category:"休符", visual:{type:"rest-line-svg",value:"whole",kind:"whole"}, name:"全休符", reading:"ぜんきゅうふ", meaning:"全音符と同じ長さ休む。1小節全部を休む記号としても使う", tip:"4分の4拍子では4拍。ほかの拍子でも1小節休みを示す場合がある。" },
+      { id:"M27", category:"休符", visual:{type:"rest-svg",value:"sixteenth",kind:"sixteenth"}, name:"16分休符", reading:"じゅうろくぶきゅうふ", meaning:"16分音符と同じ長さ休む", tip:"4分音符＝1拍なら4分の1拍休む。" }
+    ];
+
+    const REPEAT_CARDS = [
+      { id:"E31", category:"反復", visual:{type:"repeat-svg",value:"both"}, name:"反復記号", reading:"はんぷくきごう", meaning:"2つの反復記号で囲まれた部分を繰り返す", tip:"右側の記号まで来たら左側の記号へ戻る。左側がなければ曲の初めへ戻る。" },
+      { id:"E32", category:"反復", visual:{type:"endings-svg",value:"1-2"}, name:"1番括弧・2番括弧", reading:"いちばんかっこ・にばんかっこ", meaning:"1回目は1番括弧へ、繰り返した後は1番括弧を飛ばして2番括弧へ進む", tip:"反復記号と組み合わせて読む。" },
+      { id:"M20", category:"反復", visual:{type:"term",value:"D.C."}, name:"ダ・カーポ", reading:"ダ・カーポ", meaning:"曲の初めへ戻る", tip:"戻った後はFineなどの終止指示を確認する。" },
+      { id:"M21", category:"反復", visual:{type:"term",value:"D.S."}, name:"ダル・セーニョ", reading:"ダル・セーニョ", meaning:"セーニョ記号へ戻る", tip:"D.C.は曲頭、D.S.はセーニョへ戻る。" },
+      { id:"R05", category:"反復", visual:{type:"term",value:"Fine"}, name:"Fine（フィーネ）", reading:"フィーネ", meaning:"ここで曲を終える", tip:"D.C. al FineやD.S. al Fineの後にFineで終わる。" },
+      { id:"R06", category:"反復", visual:{type:"coda-svg",value:"coda"}, name:"コーダ記号", reading:"コーダ", meaning:"曲の終結部分を示す目印", tip:"To CodaやD.C./D.S. al Codaと組み合わせて使う。" },
+      { id:"R07", category:"反復", visual:{type:"to-coda-svg",value:"To Coda"}, name:"To Coda", reading:"トゥ・コーダ", meaning:"指定されたコーダ記号へ進む", tip:"戻った後にこの指示へ来たら、対応するコーダへ移る。" }
+    ];
+
+    const symbolDisplay = document.querySelector("#symbol-display");
+    const symbolCard = document.querySelector("#symbol-card");
+    const answerPanel = document.querySelector("#symbol-answer-panel");
+    const answerName = document.querySelector("#symbol-answer-name");
+    const answerReading = document.querySelector("#symbol-answer-reading");
+    const answerMeaning = document.querySelector("#symbol-answer-meaning");
+    const answerTip = document.querySelector("#symbol-answer-tip");
+    const completion = document.querySelector("#symbol-completion");
+    const completionText = document.querySelector("#symbol-completion-text");
+    const symbolGallery = document.querySelector("#symbol-gallery");
+    const symbolActionRow = document.querySelector("#symbol-action-row");
+    const symbolOrderGroup = document.querySelector("#symbol-order-group");
+    const deckLabel = document.querySelector("#symbol-deck-label");
+    const categoryLabel = document.querySelector("#symbol-category-label");
+    const progressLabel = document.querySelector("#symbol-progress-label");
+    const actionMessage = document.querySelector("#symbol-action-message");
+    const mainButton = document.querySelector("#symbol-main-button");
+
+    let deckKey = "elementary";
+    let orderMode = "sequential";
+    let activeDeck = [];
+    let cardIndex = 0;
+    let answerVisible = false;
+    let sessionComplete = false;
+    let symbolViewMode = "card";
+
+    function sourceDeck() { return deckKey === "elementary" ? ELEMENTARY_CARDS : deckKey === "middle" ? MIDDLE_CARDS : REPEAT_CARDS; }
+    function currentCard() { return activeDeck[cardIndex]; }
+
+    function shuffledCopy(items) {
+      const copy = items.slice();
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+      }
+      return copy;
+    }
+
+    function addTextVisual(className, text, target = symbolDisplay) {
+      const element = document.createElement("span");
+      element.className = className;
+      element.textContent = text;
+      element.setAttribute("aria-hidden", "true");
+      target.appendChild(element);
+    }
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const BRAVURA_GLYPHS = {"segno":{"codepoint":"U+E047","bounds":[4,-27,550,759],"d":"M135 665C141 665 148 663 151 652L153 645C160 618 175 559 226 559C235 559 244 560 255 564C284 574 295 598 295 626C295 641 292 657 287 673C271 719 204 736 153 736C83 736 4 650 4 551C4 527 9 502 20 477C52 404 197 315 205 312C209 310 211 308 211 304C211 300 209 295 205 288C198 274 54 15 54 15C52 11 51 6 51 2C51 -8 56 -18 65 -23C70 -26 74 -27 79 -27C89 -27 99 -21 104 -12C104 -12 259 268 262 274C262 273 270 279 274 279C289 276 489 217 489 122C489 83 465 57 433 52C431 52 428 51 426 51C407 51 390 65 390 96V107C390 145 365 173 337 173C333 173 329 172 325 171C288 162 254 146 254 106C254 102 254 98 255 93C262 50 307 -8 375 -8C388 -8 402 -6 417 -1C497 26 550 91 550 174C550 183 549 193 548 203C533 313 375 402 363 408C351 415 346 419 346 424C346 426 347 428 348 430C353 438 508 717 508 717C511 722 512 726 512 731C512 741 506 751 497 756C493 758 488 759 484 759C474 759 464 754 459 745C459 745 300 458 294 449C291 444 289 441 285 441C282 441 279 442 275 444C266 447 115 505 89 550C83 561 75 582 75 603C75 630 87 658 129 665ZM415 466C415 435 441 409 472 409C504 409 529 435 529 466C529 498 504 523 472 523C441 523 415 498 415 466ZM140 264C140 295 115 321 83 321C52 321 26 295 26 264C26 232 52 207 83 207C115 207 140 232 140 264Z"},"rest16th":{"codepoint":"U+E4E7","bounds":[0,-500,320,179],"d":"M208 111C208 149 178 179 140 179C103 179 72 149 72 111C72 91 84 72 100 60C108 54 118 49 128 46C135 44 143 43 152 43C166 43 182 46 194 50C208 54 217 58 230 65C233 66 235 67 237 67C240 67 242 65 242 60C242 57 241 52 239 45C237 37 193 -101 184 -120C176 -139 149 -151 135 -151C136 -147 136 -144 136 -141C136 -103 105 -73 68 -73C30 -73 0 -103 0 -141C0 -161 12 -180 28 -192C36 -198 45 -203 55 -206C63 -208 71 -209 80 -209C94 -209 110 -206 122 -202C136 -198 142 -195 155 -188C157 -188 159 -190 159 -193C159 -194 158 -195 158 -196L63 -479C63 -480 62 -481 62 -482C62 -490 71 -500 93 -500C122 -500 127 -488 131 -477L247 -96C273 -11 292 56 292 56C292 56 317 144 319 157C319 159 320 160 320 161C320 167 312 171 310 172C305 172 302 170 299 168C292 162 242 102 208 101Z"},"rest8th":{"codepoint":"U+E4E6","bounds":[0,-251,247,174],"d":"M134 107C134 144 104 174 67 174C30 174 0 144 0 107C0 86 12 68 27 56C36 50 45 45 55 43C63 41 72 39 81 39C95 39 109 42 120 46C134 50 143 54 156 61C158 62 160 62 161 62C165 62 166 58 166 53C166 50 166 46 165 42C162 27 90 -172 72 -238C72 -250 95 -251 101 -251C112 -251 126 -249 136 -241C139 -239 237 112 237 112C241 130 246 146 247 151C247 161 237 166 235 167C233 167 230 167 224 163C217 157 167 97 134 97Z"},"restQuarter":{"codepoint":"U+E4E5","bounds":[1,-375,270,373],"d":"M78 -38C94 -58 108 -77 121 -98C123 -102 127 -110 127 -112C127 -113 127 -115 126 -116C124 -120 120 -121 115 -121C111 -121 103 -119 99 -118C94 -118 88 -115 83 -115C40 -115 1 -158 1 -211C1 -261 44 -310 117 -366C125 -372 135 -375 143 -375C150 -375 157 -373 158 -369C159 -366 160 -364 160 -362C160 -353 152 -345 144 -338C131 -338 120 -311 118 -302C115 -294 114 -285 114 -276C114 -245 129 -210 161 -204C166 -203 171 -203 177 -203C206 -203 239 -214 255 -220C256 -220 257 -221 258 -221C261 -222 263 -222 265 -222C268 -222 270 -221 270 -218C270 -206 244 -173 233 -161C195 -115 164 -78 164 -22C164 -18 165 -13 165 -9C169 49 205 97 231 138C234 143 235 148 235 153C235 163 231 172 231 172C231 172 83 348 66 365C61 370 54 373 48 373C38 373 28 366 28 352C28 347 29 342 32 336C36 325 93 274 93 202C93 165 78 122 33 75C23 65 19 54 19 46C19 32 29 22 29 22Z"},"restHalf":{"codepoint":"U+E4E4","bounds":[0,-2,282,142],"d":"M282 24V116C282 131 270 142 256 142H26C11 142 0 131 0 116V24C0 10 11 -2 26 -2H256C270 -2 282 10 282 24Z"},"restWhole":{"codepoint":"U+E4E3","bounds":[0,-135,282,9],"d":"M282 -109V-17C282 -2 270 9 256 9H26C11 9 0 -2 0 -17V-109C0 -123 11 -135 26 -135H256C270 -135 282 -123 282 -109Z"},"gClef":{"codepoint":"U+E050","bounds":[0,-658,671,1098],"d":"M376 415C374 427 376 428 382 434C398 449 419 470 438 491C522 583 572 702 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C233 498 164 437 112 373C43 287 0 194 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 792 497 728 419 650C403 634 379 611 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z"},"fClef":{"codepoint":"U+E062","bounds":[-5,-635,684,262],"d":"M252 262C78 262 0 135 0 39C0 -41 42 -110 123 -110C186 -110 229 -66 229 -4C229 60 182 100 133 100C106 100 96 93 83 93C70 93 67 101 67 111C67 151 127 224 229 224C335 224 381 120 381 -37C381 -140 359 -260 297 -356C237 -449 134 -534 10 -605C1 -610 -5 -615 -5 -623C-5 -629 -1 -635 8 -635C13 -635 19 -633 25 -630C158 -565 286 -489 392 -375C479 -281 531 -159 531 -28C531 146 425 262 252 262ZM629 180C598 180 574 156 574 125C574 94 598 70 629 70C660 70 684 94 684 125C684 156 660 180 629 180ZM630 -71C599 -71 576 -94 576 -125C576 -156 599 -179 630 -179C661 -179 684 -156 684 -125C684 -94 661 -71 630 -71Z"},"fermataAbove":{"codepoint":"U+E4C0","bounds":[3,-3,605,329],"d":"M302 221C515 221 558 63 568 25C569 22 569 19 570 18C577 4 581 -3 591 -3C600 -3 605 1 605 11C605 14 605 17 604 21C542 327 333 329 304 329C272 329 65 327 4 21C3 17 3 13 3 10C3 0 8 -3 16 -3C25 -3 30 4 36 18C37 19 38 23 39 27C51 68 96 221 302 221ZM358 52C358 81 333 106 303 106C274 106 249 81 249 52C249 22 274 -3 303 -3C333 -3 358 22 358 52Z"},"articAccentAbove":{"codepoint":"U+E4A0","bounds":[0,1,339,245],"d":"M326 105C339 108 339 115 339 123C339 131 339 137 326 141L26 243C22 244 18 245 17 245C8 245 5 239 2 231C1 227 0 224 0 221C0 216 3 211 14 207C14 207 230 134 240 130C245 129 247 126 247 123C247 120 245 118 239 116C228 113 14 40 14 40C3 35 0 30 0 25C0 22 1 19 2 16C5 9 9 1 16 1C17 1 19 1 20 2Z"},"articStaccatoAbove":{"codepoint":"U+E4A2","bounds":[0,0,84,84],"d":"M84 42C84 65 65 84 42 84C19 84 0 65 0 42C0 19 19 0 42 0C65 0 84 19 84 42Z"},"articTenutoAbove":{"codepoint":"U+E4A4","bounds":[-1,0,338,48],"d":"M314 0C337 0 338 11 338 24C338 37 338 48 314 48H23C-1 48 -1 37 -1 24C-1 11 -1 0 23 0Z"},"metNoteWhole":{"codepoint":"U+ECA2","bounds":[0,-125,459,148],"d":"M235 148C90 148 0 87 0 13C0 -60 62 -125 224 -125C402 -125 459 -63 459 13C459 90 336 148 235 148ZM121 80C133 117 173 123 207 123C281 123 341 43 341 -23C341 -30 340 -37 339 -43C334 -70 318 -89 291 -96C280 -99 269 -100 258 -100C248 -100 239 -99 229 -96C211 -90 193 -80 178 -67C170 -60 162 -52 155 -43C134 -18 117 19 117 53C117 62 118 71 121 80Z"},"metNoteHalfUp":{"codepoint":"U+ECA3","bounds":[0,-141,341,688],"d":"M341 688H311V122C291 139 262 149 227 149C54 149 0 15 0 -45C0 -106 49 -141 112 -141C302 -141 341 13 341 52ZM139 56C196 89 232 101 256 101C278 101 290 91 298 77C302 70 305 63 305 55C305 32 281 4 200 -49C148 -84 112 -96 87 -96C63 -96 49 -84 41 -70C37 -63 34 -55 34 -47C34 -22 59 10 139 56Z"},"metNoteQuarterUp":{"codepoint":"U+ECA5","bounds":[0,-141,332,688],"d":"M302 115C283 132 255 141 222 141C99 141 0 50 0 -47C0 -106 48 -141 109 -141C209 -141 332 -48 332 47V688H302Z"},"metNote8thUp":{"codepoint":"U+ECA7","bounds":[0,-141,533,696],"d":"M311 696C306 696 302 696 302 689V115C283 132 255 141 222 141C99 141 0 50 0 -47C0 -106 48 -141 109 -141C209 -141 332 -48 332 47V464C371 456 436 429 475 321C485 294 495 251 495 204C495 170 489 133 475 98C473 93 472 89 472 86C472 74 480 66 486 64C488 63 490 62 492 62C499 62 505 66 511 78C514 87 533 156 533 206V213C529 310 488 402 432 480C388 541 352 606 337 679C333 694 325 696 317 696Z"},"metNote16thUp":{"codepoint":"U+ECA9","bounds":[0,-141,521,700],"d":"M332 689H331V690C329 698 320 700 315 700C310 700 302 699 302 699V115C283 132 255 141 222 141C99 141 0 50 0 -47C0 -106 48 -141 109 -141C209 -141 332 -48 332 47V386C373 382 420 365 464 274C482 236 490 197 490 157C490 134 487 110 483 86C482 84 482 82 482 80C482 69 488 62 493 61C496 60 499 59 500 59C506 59 511 62 516 72C519 76 521 121 521 159V176C521 209 512 241 498 270C498 273 497 275 497 278C497 280 497 281 498 283C501 288 518 335 518 383C518 393 517 402 516 411C507 465 487 487 430 548C389 593 346 606 332 684ZM351 527C399 527 441 484 467 445C481 425 488 401 488 375C488 370 488 365 487 359C486 353 486 345 482 339C481 337 476 334 472 334C469 334 467 335 466 338C453 357 440 373 424 391C386 435 351 453 334 518C334 519 333 521 334 522C334 526 338 527 344 527Z"}};
+
+    BRAVURA_GLYPHS.metNoteQuarterDown = { codepoint:"U+ECA6", bounds:[0,-688,332,141], d:"M30 -114C50 -131 78 -141 109 -141C209 -141 332 -48 332 47C332 104 287 141 222 141C99 141 0 50 0 -47V-688H30Z" };
+    BRAVURA_GLYPHS.coda = { codepoint:"U+E048", bounds:[-4,-158,955,898], d:"M937 400H818C808 588 668 739 506 752V881C506 894 495 898 482 898C469 898 458 894 458 881V752C296 739 157 589 146 400H14C0 400 -4 389 -4 376C-4 363 0 352 14 352H146C157 165 296 13 458 0V-140C458 -154 469 -158 482 -158C495 -158 506 -154 506 -140V0C668 13 808 165 818 352H937C951 352 955 363 955 376C955 389 951 400 937 400ZM653 400H506V696C646 684 653 562 653 400ZM458 696V400H316C316 562 316 684 458 696ZM316 352H458V48C329 63 317 198 316 352ZM506 48V352H653C650 199 631 63 506 48Z" };
+
+    function appendBravuraGlyph(svg, name, box) {
+      const glyph = BRAVURA_GLYPHS[name];
+      if (!glyph) return null;
+      const [xMin, yMin, xMax, yMax] = glyph.bounds;
+      const width = xMax - xMin;
+      const height = yMax - yMin;
+      const scale = Math.min(box.width / width, box.height / height);
+      const tx = box.x + (box.width - width * scale) / 2 - xMin * scale;
+      const ty = box.y + (box.height - height * scale) / 2 + yMax * scale;
+      const path = svgNode("path", { d:glyph.d, fill:"currentColor", transform:`translate(${tx} ${ty}) scale(${scale} ${-scale})` });
+      svg.appendChild(path);
+      return path;
+    }
+
+    function svgNode(tag, attributes = {}, text = "") {
+      const node = document.createElementNS(SVG_NS, tag);
+      Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, String(value)));
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function createMusicSvg(viewBox = "0 0 320 180") {
+      const svg = svgNode("svg", { viewBox, preserveAspectRatio:"xMidYMid meet", "aria-hidden":"true", focusable:"false", "stroke-linecap":"round", "stroke-linejoin":"round" });
+      svg.classList.add("music-svg");
+      return svg;
+    }
+
+    function createSegnoIcon() {
+      const svg = svgNode("svg", { viewBox:"0 0 32 32", "aria-hidden":"true", focusable:"false" });
+      svg.classList.add("segno-icon");
+      appendBravuraGlyph(svg, "segno", { x:0, y:0, width:32, height:32 });
+      return svg;
+    }
+
+    function renderMeaning(target, card, prefix = "") {
+      if (card.id !== "M21") {
+        target.textContent = `${prefix}${card.meaning}`;
+        return;
+      }
+      const before = document.createElement("span");
+      before.textContent = `${prefix}セーニョ記号（`;
+      const after = document.createElement("span");
+      after.textContent = "）へ戻る";
+      target.replaceChildren(before, createSegnoIcon(), after);
+    }
+
+    function addNoteHead(svg, x, y, open = false) {
+      svg.appendChild(svgNode("ellipse", { cx:x, cy:y, rx:17, ry:11, transform:`rotate(-12 ${x} ${y})`, fill:open ? "none" : "currentColor", stroke:"currentColor", "stroke-width":open ? 5 : 2 }));
+    }
+
+    function addUpStem(svg, x, y, length = 74) {
+      svg.appendChild(svgNode("line", { x1:x + 15, y1:y, x2:x + 15, y2:y - length, stroke:"currentColor", "stroke-width":5 }));
+    }
+
+    function addDownStem(svg, x, y, length = 62) {
+      svg.appendChild(svgNode("line", { x1:x - 15, y1:y, x2:x - 15, y2:y + length, stroke:"currentColor", "stroke-width":5 }));
+    }
+
+    function addFlag(svg, x, y, level = 0) {
+      const top = y - 74 + level * 20;
+      svg.appendChild(svgNode("path", { d:`M ${x + 15} ${top} C ${x + 48} ${top + 9}, ${x + 48} ${top + 34}, ${x + 23} ${top + 47}`, fill:"none", stroke:"currentColor", "stroke-width":7 }));
+    }
+
+    function drawNote(svg, x, y, kind, dotted = false) {
+      const open = kind === "whole" || kind === "half";
+      addNoteHead(svg, x, y, open);
+      if (kind !== "whole") addUpStem(svg, x, y);
+      if (kind === "eighth" || kind === "sixteenth") addFlag(svg, x, y);
+      if (kind === "sixteenth") addFlag(svg, x, y, 1);
+      if (dotted) svg.appendChild(svgNode("circle", { cx:x + 34, cy:y, r:5.5, fill:"currentColor" }));
+    }
+
+    function drawRest(svg, kind) {
+      const glyphName = kind === "quarter" ? "restQuarter" : kind === "eighth" ? "rest8th" : "rest16th";
+      appendBravuraGlyph(svg, glyphName, { x:78, y:16, width:164, height:148 });
+    }
+
+    function drawClef(svg, kind) {
+      appendBravuraGlyph(svg, kind === "treble" ? "gClef" : "fClef", { x:70, y:12, width:180, height:156 });
+    }
+
+    function addDownNote(svg, x, y) {
+      addNoteHead(svg, x, y);
+      addDownStem(svg, x, y);
+    }
+
+    function renderMusicSvg(visual, target = symbolDisplay) {
+      const svg = createMusicSvg();
+      if (visual.type === "note-svg") {
+        const glyphName = visual.kind === "whole" ? "metNoteWhole" : visual.kind === "half" ? "metNoteHalfUp" : visual.kind === "quarter" ? "metNoteQuarterUp" : visual.kind === "eighth" ? "metNote8thUp" : "metNote16thUp";
+        appendBravuraGlyph(svg, glyphName, { x:82, y:16, width:156, height:148 });
+        if (visual.dotted) svg.appendChild(svgNode("circle", { cx:232, cy:139, r:6, fill:"currentColor" }));
+      } else if (visual.type === "rhythm-svg") {
+        [100,220].forEach((x) => { addNoteHead(svg, x, 125); addUpStem(svg, x, 125); });
+        svg.appendChild(svgNode("line", { x1:115, y1:51, x2:235, y2:51, stroke:"currentColor", "stroke-width":13 }));
+        svg.appendChild(svgNode("line", { x1:191, y1:72, x2:235, y2:72, stroke:"currentColor", "stroke-width":10 }));
+        svg.appendChild(svgNode("circle", { cx:134, cy:125, r:5.5, fill:"currentColor" }));
+      } else if (visual.type === "rest-svg") {
+        drawRest(svg, visual.kind);
+      } else if (visual.type === "clef-svg") {
+        drawClef(svg, visual.kind);
+      } else if (visual.type === "barline-svg") {
+        if (visual.kind === "single") svg.appendChild(svgNode("line", { x1:160, y1:28, x2:160, y2:153, stroke:"currentColor", "stroke-width":6 }));
+        else {
+          svg.appendChild(svgNode("line", { x1:145, y1:28, x2:145, y2:153, stroke:"currentColor", "stroke-width":5 }));
+          svg.appendChild(svgNode("line", { x1:170, y1:28, x2:170, y2:153, stroke:"currentColor", "stroke-width":14 }));
+        }
+      } else if (visual.type === "coda-svg") {
+        appendBravuraGlyph(svg, "coda", { x:84, y:18, width:152, height:144 });
+      } else if (visual.type === "to-coda-svg") {
+        svg.appendChild(svgNode("text", { x:27, y:108, fill:"currentColor", "font-size":52, "font-family":"Georgia, serif", "font-weight":700 }, "To"));
+        appendBravuraGlyph(svg, "coda", { x:106, y:18, width:168, height:144 });
+      } else if (visual.type === "repeat-svg") {
+        [[62,13],[258,-13]].forEach(([x,dir]) => {
+          svg.appendChild(svgNode("line", { x1:x, y1:35, x2:x, y2:145, stroke:"currentColor", "stroke-width":13 }));
+          svg.appendChild(svgNode("line", { x1:x + dir, y1:35, x2:x + dir, y2:145, stroke:"currentColor", "stroke-width":5 }));
+          [75,105].forEach((y) => svg.appendChild(svgNode("circle", { cx:x + dir * 2, cy:y, r:6, fill:"currentColor" })));
+        });
+      } else if (visual.type === "endings-svg") {
+        svg.appendChild(svgNode("path", { d:"M 20 78 L 20 35 L 160 35 L 160 78", fill:"none", stroke:"currentColor", "stroke-width":5 }));
+        svg.appendChild(svgNode("text", { x:29, y:70, fill:"currentColor", "font-size":38, "font-family":"Georgia, serif", "font-weight":700 }, "1."));
+        svg.appendChild(svgNode("line", { x1:20, y1:86, x2:20, y2:145, stroke:"currentColor", "stroke-width":5 }));
+        svg.appendChild(svgNode("line", { x1:145, y1:86, x2:145, y2:145, stroke:"currentColor", "stroke-width":5 }));
+        svg.appendChild(svgNode("line", { x1:160, y1:86, x2:160, y2:145, stroke:"currentColor", "stroke-width":13 }));
+        [103,123].forEach((y) => svg.appendChild(svgNode("circle", { cx:131, cy:y, r:5, fill:"currentColor" })));
+        svg.appendChild(svgNode("path", { d:"M 170 78 L 170 35 L 303 35 L 303 78", fill:"none", stroke:"currentColor", "stroke-width":5 }));
+        svg.appendChild(svgNode("text", { x:179, y:70, fill:"currentColor", "font-size":38, "font-family":"Georgia, serif", "font-weight":700 }, "2."));
+        svg.appendChild(svgNode("line", { x1:292, y1:86, x2:292, y2:145, stroke:"currentColor", "stroke-width":5 }));
+        svg.appendChild(svgNode("line", { x1:303, y1:86, x2:303, y2:145, stroke:"currentColor", "stroke-width":12 }));
+      } else if (visual.type === "tie-svg") {
+        addDownNote(svg, 95, 119); addDownNote(svg, 225, 119);
+        svg.appendChild(svgNode("path", { d:"M 78 102 C 116 73 204 73 242 102", fill:"none", stroke:"currentColor", "stroke-width":6 }));
+      } else if (visual.type === "slur-svg") {
+        addDownNote(svg, 85, 132); addDownNote(svg, 235, 84);
+        svg.appendChild(svgNode("path", { d:"M 69 112 C 115 48 196 34 251 67", fill:"none", stroke:"currentColor", "stroke-width":6 }));
+      } else if (visual.type === "articulation-svg") {
+        appendBravuraGlyph(svg, "metNoteQuarterDown", { x:131, y:72, width:58, height:96 });
+        const articulationName = visual.kind === "accent" ? "articAccentAbove" : visual.kind === "staccato" ? "articStaccatoAbove" : "articTenutoAbove";
+        const articulationBox = visual.kind === "staccato" ? { x:154, y:50, width:12, height:12 } : { x:130, y:36, width:60, height:28 };
+        appendBravuraGlyph(svg, articulationName, articulationBox);
+      } else if (visual.type === "tempo-svg") {
+        appendBravuraGlyph(svg, "metNoteQuarterUp", { x:48, y:58, width:46, height:82 });
+        svg.appendChild(svgNode("text", { x:127, y:126, fill:"currentColor", "font-size":55, "font-family":"Times New Roman, Times, serif", "font-weight":700, "font-variant-numeric":"lining-nums tabular-nums", "dominant-baseline":"middle" }, "= 96"));
+      } else if (visual.type === "fermata-svg") {
+        appendBravuraGlyph(svg, "fermataAbove", { x:66, y:44, width:188, height:82 });
+      } else if (visual.type === "triplet-svg") {
+        [88,160,232].forEach((x) => { addNoteHead(svg, x, 128); addUpStem(svg, x, 128); });
+        svg.appendChild(svgNode("line", { x1:103, y1:54, x2:247, y2:54, stroke:"currentColor", "stroke-width":13 }));
+        svg.appendChild(svgNode("path", { d:"M 58 39 L 58 26 L 132 26 M 188 26 L 262 26 L 262 39", fill:"none", stroke:"currentColor", "stroke-width":4 }));
+        svg.appendChild(svgNode("text", { x:150, y:38, fill:"currentColor", "font-size":32, "font-family":"Georgia, serif", "font-weight":700 }, "3"));
+      } else if (visual.type === "rest-line-svg") {
+        svg.appendChild(svgNode("line", { x1:65, y1:90, x2:255, y2:90, stroke:"currentColor", "stroke-width":4 }));
+        appendBravuraGlyph(svg, visual.kind === "half" ? "restHalf" : "restWhole", { x:137, y:visual.kind === "half" ? 68 : 90, width:46, height:24 });
+      }
+      target.appendChild(svg);
+    }
+
+    function renderVisual(visual, target = symbolDisplay) {
+      target.replaceChildren();
+      if (visual.type.endsWith("-svg")) {
+        renderMusicSvg(visual, target);
+      } else if (["glyph","compound","text","dynamic"].includes(visual.type)) {
+        addTextVisual(`visual-${visual.type}`, visual.value, target);
+      } else if (visual.type === "term") {
+        const term = document.createElement(visual.ruby ? "ruby" : "span");
+        term.className = `visual-term${visual.value.length > 5 ? " is-long" : ""}`;
+        term.textContent = visual.value;
+        if (visual.ruby) {
+          const rt = document.createElement("rt");
+          rt.textContent = visual.ruby;
+          term.appendChild(rt);
+        }
+        term.setAttribute("aria-hidden", "true");
+        target.appendChild(term);
+      } else if (visual.type === "time") {
+        const time = document.createElement("span");
+        time.className = "visual-time";
+        [visual.top, visual.bottom].forEach((number) => { const line = document.createElement("span"); line.textContent = number; time.appendChild(line); });
+        time.setAttribute("aria-hidden", "true");
+        target.appendChild(time);
+      } else if (visual.type === "staff") {
+        const staff = document.createElement("span"); staff.className = "visual-staff";
+        for (let index = 0; index < 5; index += 1) { const line = document.createElement("span"); line.className = "staff-line"; staff.appendChild(line); }
+        const ledger = document.createElement("span"); ledger.className = "ledger"; staff.appendChild(ledger); staff.setAttribute("aria-hidden", "true"); target.appendChild(staff);
+      } else if (visual.type === "hairpin") {
+        const hairpin = document.createElement("span"); hairpin.className = `visual-hairpin ${visual.direction}`; hairpin.setAttribute("aria-hidden", "true"); target.appendChild(hairpin);
+      } else {
+        addTextVisual("visual-text", visual.value, target);
+      }
+    }
+
+    function renderGallery() {
+      symbolGallery.replaceChildren();
+      sourceDeck().forEach((card) => {
+        const item = document.createElement("article");
+        item.className = "symbol-gallery-item";
+        item.setAttribute("role", "listitem");
+
+        const visual = document.createElement("div");
+        visual.className = "symbol-display symbol-gallery-visual";
+        visual.setAttribute("role", "img");
+        visual.setAttribute("aria-label", card.name);
+        renderVisual(card.visual, visual);
+
+        const name = document.createElement("h2");
+        name.className = "symbol-gallery-name";
+        name.textContent = card.name;
+        const reading = document.createElement("p");
+        reading.className = "symbol-gallery-detail";
+        reading.textContent = `読み方：${card.reading}`;
+        const meaning = document.createElement("p");
+        meaning.className = "symbol-gallery-detail";
+        renderMeaning(meaning, card, "意味：");
+        item.append(visual, name, reading, meaning);
+        symbolGallery.appendChild(item);
+      });
+    }
+
+    function renderControls() {
+      symbolPanel.querySelectorAll("[data-deck]").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.deck === deckKey)));
+      symbolPanel.querySelectorAll("[data-order]").forEach((button) => {
+        const active = button.dataset.order === orderMode;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      symbolPanel.querySelectorAll("[data-symbol-view]").forEach((button) => {
+        const active = button.dataset.symbolView === symbolViewMode;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    function render() {
+      renderControls();
+      const deckName = { elementary:"小学校", middle:"中学校", repeat:"反復記号" }[deckKey] || "小学校";
+      deckLabel.textContent = deckName;
+      const listMode = symbolViewMode === "list";
+      symbolGallery.hidden = !listMode;
+      symbolActionRow.hidden = listMode;
+      symbolOrderGroup.hidden = listMode;
+      if (listMode) {
+        symbolCard.hidden = true;
+        completion.hidden = true;
+        categoryLabel.textContent = "一覧";
+        progressLabel.textContent = `${sourceDeck().length}枚`;
+        renderGallery();
+        return;
+      }
+
+      const card = currentCard();
+      progressLabel.textContent = sessionComplete ? `${activeDeck.length} / ${activeDeck.length}` : `${cardIndex + 1} / ${activeDeck.length}`;
+      symbolCard.hidden = sessionComplete;
+      completion.hidden = !sessionComplete;
+      if (sessionComplete) {
+        categoryLabel.textContent = "完了";
+        completionText.textContent = `${deckName}の${activeDeck.length}枚を確認しました。`;
+        actionMessage.textContent = "同じ設定で最初から確認できます。";
+        mainButton.textContent = "もう一度";
+        mainButton.setAttribute("aria-label", "同じカードと並び順でもう一度始める");
+        return;
+      }
+      categoryLabel.textContent = card.category;
+      renderVisual(card.visual);
+      answerPanel.hidden = !answerVisible;
+      answerName.textContent = card.name;
+      answerReading.textContent = card.reading;
+      renderMeaning(answerMeaning, card);
+      answerTip.textContent = card.tip;
+      symbolDisplay.setAttribute("aria-label", answerVisible ? `${card.name}の表示。答えが表示されています。` : `音楽記号または音楽用語の問題。${cardIndex + 1}枚目です。`);
+      if (answerVisible) {
+        actionMessage.textContent = "内容を確認できたら、次のカードへ進みましょう。";
+        mainButton.textContent = cardIndex === activeDeck.length - 1 ? "確認を完了" : "次のカード";
+        mainButton.setAttribute("aria-label", cardIndex === activeDeck.length - 1 ? "このデッキの確認を完了する" : "次のカードへ進む");
+      } else {
+        actionMessage.textContent = "記号を考えてから答えを見ましょう。";
+        mainButton.textContent = "答えを見る";
+        mainButton.setAttribute("aria-label", "現在のカードの答えを見る");
+      }
+    }
+
+    function resetDeck() {
+      activeDeck = orderMode === "shuffle" ? shuffledCopy(sourceDeck()) : sourceDeck().slice();
+      cardIndex = 0;
+      answerVisible = false;
+      sessionComplete = false;
+      render();
+    }
+
+    function advanceCard() {
+      if (sessionComplete) { resetDeck(); return; }
+      if (!answerVisible) { answerVisible = true; render(); return; }
+      if (cardIndex < activeDeck.length - 1) {
+        cardIndex += 1;
+        answerVisible = false;
+      } else {
+        sessionComplete = true;
+      }
+      render();
+    }
+
+    symbolPanel.querySelectorAll("[data-deck]").forEach((button) => button.addEventListener("click", () => { deckKey = button.dataset.deck; resetDeck(); }));
+    symbolPanel.querySelectorAll("[data-order]").forEach((button) => button.addEventListener("click", () => { orderMode = button.dataset.order; resetDeck(); }));
+    symbolPanel.querySelectorAll("[data-symbol-view]").forEach((button) => button.addEventListener("click", () => { symbolViewMode = button.dataset.symbolView; render(); }));
+    document.querySelector("#symbol-reset-button").addEventListener("click", resetDeck);
+    mainButton.addEventListener("click", advanceCard);
+    window.addEventListener("keydown", (event) => {
+      if (activeLearningMode !== "symbol" || symbolViewMode !== "card") return;
+      if (event.key !== "Enter") return;
+      const target = event.target;
+      if (target && typeof target.closest === "function" && target.closest("a,button,input,select,textarea,summary")) return;
+      event.preventDefault();
+      advanceCard();
+    });
+
+    resetDeck();
+      })();
+
+    const learningTabs = document.querySelectorAll(".learning-tab");
+    const notePanel = document.querySelector("#note-panel");
+    const symbolPanel = document.querySelector("#symbol-panel");
+
+    function switchLearningMode(nextMode) {
+      if (nextMode === activeLearningMode) return;
+      if (activeLearningMode === "note") {
+        clearAutoAdvance();
+        clearAutoStudyTimer();
+      }
+      activeLearningMode = nextMode;
+      notePanel.hidden = nextMode !== "note";
+      symbolPanel.hidden = nextMode !== "symbol";
+      learningTabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.id === nextMode + "-learning-tab")));
+      if (nextMode === "note" && studyMode === "auto-view") scheduleAutoStudy();
+    }
+
+    learningTabs.forEach((tab) => tab.addEventListener("click", () => switchLearningMode(tab.id === "note-learning-tab" ? "note" : "symbol")));
+
+    window.addEventListener("beforeunload", () => { clearAutoAdvance(); clearAutoStudyTimer(); if (audioContext) audioContext.close(); });
+    resetSession();
   </script>
   <script src="../assets/land-return.js"></script>
 </body>
