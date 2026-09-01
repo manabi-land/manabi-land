@@ -88,6 +88,12 @@
     .example-card { margin-top:16px; padding:17px; border-radius:16px; background:#fff5d9; }
     .example-card small { color:#8a6a1a; font-weight:900; }
     .example-math { display:block; margin-top:7px; color:#5e4610; font-size:1.55rem; font-weight:1000; letter-spacing:.03em; }
+    .pair-visual { width:min(100%,430px); margin:0 auto; }
+    .pair-diagram { display:block; width:100%; height:auto; overflow:visible; }
+    .pair-diagram line { stroke:#25333b; stroke-width:3; stroke-linecap:round; }
+    .pair-box { fill:#fff; stroke:#8dd3ed; stroke-width:2; }
+    .pair-box.is-blank { stroke:#17212a; stroke-width:3; }
+    .pair-box-value { fill:var(--ink); font-family:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:44px; font-weight:1000; text-anchor:middle; dominant-baseline:middle; }
     .method-note { margin-top:16px; padding:18px; border:1px solid #b9ddec; border-radius:17px; background:#edf8fd; }
     .method-note h4 { margin:0 0 10px; color:var(--blue-dark); }
     .method-note h5 { margin:16px 0 7px; padding-top:14px; border-top:1px solid #c6e1ed; color:var(--blue-dark); font-size:.82rem; line-height:1.5; }
@@ -125,6 +131,7 @@
     .progress-track { height:7px; background:#e0eaee; }
     .progress-bar { width:0; height:100%; background:linear-gradient(90deg,var(--yellow),var(--orange)); transition:width .25s ease; }
     .question-zone { position:relative; min-height:270px; display:grid; place-items:center; padding:38px 20px 28px; text-align:center; }
+    .question-zone > div:first-child { width:min(100%,560px); }
     .question-number { margin:0 0 15px; color:var(--blue-dark); font-size:.76rem; font-weight:950; letter-spacing:.1em; }
     .question { margin:0; font-size:clamp(3rem,10vw,6.2rem); line-height:1.05; letter-spacing:.01em; font-weight:1000; font-variant-numeric:tabular-nums; }
     .question-sub { min-height:24px; margin:14px 0 0; color:var(--muted); font-size:.88rem; font-weight:750; }
@@ -194,9 +201,49 @@
       .main-panel { padding:18px 14px; }.panel { border-radius:19px; }.heading-row { align-items:flex-start; flex-direction:column; }.unit-list { grid-template-columns:1fr; }.settings-grid { grid-template-columns:1fr; }.setting--wide { grid-column:auto; }
       .tables { grid-template-columns:repeat(4,1fr); }.side-stack { grid-template-columns:1fr; }.actions { flex-direction:column; }.secondary { width:100%; }
       .practice-nav { padding-inline:4px; }.progress-card { border-radius:20px; }.progress-top { grid-template-columns:repeat(4,minmax(0,1fr)); }.stat { padding:11px 3px; }.stat small { font-size:.58rem; }.stat strong { font-size:.9rem; }
-      .question-zone { min-height:230px; padding-top:30px; }.answer-zone { padding-inline:12px; }.keypad { gap:6px; }.key { min-height:46px; }.grade-buttons { grid-template-columns:1fr; }.splash-panel { padding:19px; }
+      .question-zone { min-height:230px; padding-top:30px; }.pair-visual { width:min(100%,360px); }.pair-box-value { font-size:40px; }.answer-zone { padding-inline:12px; }.keypad { gap:6px; }.key { min-height:46px; }.grade-buttons { grid-template-columns:1fr; }.splash-panel { padding:19px; }
       .feedback { align-items:flex-start; flex-direction:column; }.next { align-self:flex-end; }.result { padding-inline:16px; }.result-grid { grid-template-columns:repeat(2,1fr); }.result-stat:nth-child(3) { border-left:0; border-top:1px solid #d5e2e8; }.result-stat:nth-child(4) { border-top:1px solid #d5e2e8; }
       .answer-input { width:160px; }.answer-input.small { width:92px; }
+    }
+    @media (max-height:760px) {
+      body.is-practicing .topbar { display:none; }
+      body.is-practicing .app { padding-top:10px; padding-bottom:18px; }
+      body.is-practicing .practice-nav { margin-bottom:8px; }
+      body.is-practicing .question-zone { min-height:205px; padding:20px 16px 16px; }
+      body.is-practicing .question-number { margin-bottom:8px; }
+      body.is-practicing .question-sub { min-height:20px; margin-top:8px; }
+      body.is-practicing .pair-visual { width:min(100%,280px); }
+      body.is-practicing .pair-box-value { font-size:40px; }
+      body.is-practicing .answer-zone { padding:14px 18px 16px; }
+      body.is-practicing .input-row { min-height:54px; }
+      body.is-practicing .answer-input { height:50px; font-size:1.7rem; }
+      body.is-practicing .keypad { gap:5px; margin-top:9px; }
+      body.is-practicing .key { min-height:39px; }
+      body.is-practicing .hint-wrap { margin-top:8px; }
+      body.is-practicing .hint-button { padding:6px 11px; }
+      body.is-practicing .feedback { min-height:48px; margin-top:9px; padding:9px 12px; }
+      body.is-practicing .reveal-answer { min-height:54px; }
+      body.is-practicing .revealed-answer { margin-bottom:10px; padding:12px; }
+      body.is-practicing .grade-button { min-height:52px; }
+      body.is-practicing .card-key-hint { margin-top:7px; }
+    }
+    @media (max-height:620px) {
+      body.is-practicing .app { padding-top:6px; padding-bottom:10px; }
+      body.is-practicing .practice-nav { margin-bottom:5px; }
+      body.is-practicing .question-zone { min-height:180px; padding:14px 12px 10px; }
+      body.is-practicing .question { font-size:clamp(2.4rem,10vw,5.6rem); }
+      body.is-practicing .pair-visual { width:min(100%,230px); }
+      body.is-practicing .pair-box-value { font-size:36px; }
+      body.is-practicing .answer-zone { padding:10px 12px 11px; }
+      body.is-practicing .input-row { min-height:48px; }
+      body.is-practicing .answer-input { height:44px; font-size:1.55rem; }
+      body.is-practicing .keypad { gap:4px; margin-top:6px; }
+      body.is-practicing .key { min-height:36px; }
+      body.is-practicing .feedback { min-height:42px; margin-top:6px; padding:7px 10px; }
+      body.is-practicing .hint-wrap { margin-top:5px; }
+      body.is-practicing .hint-button { padding:5px 10px; }
+      body.is-practicing .reveal-answer { min-height:48px; }
+      body.is-practicing .grade-button { min-height:46px; }
     }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
   </style>
@@ -230,6 +277,7 @@
                 <div class="setting" id="order-setting"><span class="setting-title" id="order-title">だす じゅんばん</span><div class="choice-row" id="order-choices"></div></div>
                 <div class="setting" id="target-setting" hidden><span class="setting-title">「いくつといくつ」の合わせた数</span><div class="choice-row" id="target-choices"></div></div>
                 <div class="setting setting--wide" id="pair-mode-setting" hidden><span class="setting-title">「いくつといくつ」で求める場所</span><div class="choice-row" id="pair-mode-choices"></div></div>
+                <div class="setting setting--wide" id="pair-display-setting" hidden><span class="setting-title" id="pair-display-title">もんだいの だしかた</span><div class="choice-row" id="pair-display-choices"></div></div>
                 <div class="setting setting--wide" id="multiply-pattern-setting" hidden><span class="setting-title">2けた×2けたの問題タイプ</span><div class="choice-row" id="multiply-pattern-choices"></div></div>
                 <div class="setting setting--wide" id="table-setting" hidden><span class="setting-title">九九の だん（いくつでも えらべます）</span><div class="table-preset-row"><button class="mini-button" type="button" data-table-preset="2,3,4,5">2〜5の だん</button><button class="mini-button" type="button" data-table-preset="6,7,8,9">6〜9の だん</button><button class="mini-button" type="button" data-table-preset="2,3,4,5,6,7,8,9">すべて</button></div><div class="tables" id="table-choices"></div></div>
               </div>
@@ -255,7 +303,7 @@
         <section class="progress-card" id="question-card">
           <div class="progress-top"><div class="stat"><small id="problem-label">もんだい</small><strong id="progress-text">1 / 10</strong></div><div class="stat"><small id="correct-label">せいかい</small><strong id="correct-text">0</strong></div><div class="stat"><small id="streak-label">れんぞく</small><strong id="streak-text">0</strong></div><div class="stat"><small id="time-label">じかん</small><strong id="time-text">0:00</strong></div></div>
           <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
-          <div class="question-zone"><div><p class="question-number" id="question-number-label">もんだい</p><p class="question" id="question-text"></p><p class="question-sub" id="question-sub"></p></div><div class="feedback-splash" id="feedback-splash" role="status" aria-live="assertive" hidden></div></div>
+          <div class="question-zone"><div><p class="question-number" id="question-number-label">もんだい</p><p class="question" id="question-text"></p><div class="pair-visual" id="pair-visual" hidden><svg class="pair-diagram" id="pair-diagram" viewBox="0 0 360 300" role="img" aria-labelledby="pair-diagram-title pair-diagram-desc"><title id="pair-diagram-title">いくつといくつの かずの わけかた</title><desc id="pair-diagram-desc"></desc><line x1="180" y1="120" x2="76" y2="188"></line><line x1="180" y1="120" x2="284" y2="188"></line><rect class="pair-box" id="pair-total-box" x="120" y="18" width="120" height="82" rx="2"></rect><rect class="pair-box" id="pair-left-box" x="16" y="194" width="120" height="82" rx="2"></rect><rect class="pair-box" id="pair-right-box" x="224" y="194" width="120" height="82" rx="2"></rect><text class="pair-box-value" id="pair-total-value" x="180" y="59"></text><text class="pair-box-value" id="pair-left-value" x="76" y="235"></text><text class="pair-box-value" id="pair-right-value" x="284" y="235"></text></svg></div><p class="question-sub" id="question-sub"></p></div><div class="feedback-splash" id="feedback-splash" role="status" aria-live="assertive" hidden></div></div>
           <div class="answer-zone">
             <div class="input-row" id="input-row"></div>
             <div class="keypad" id="keypad" aria-label="数字キーボード"></div>
@@ -285,7 +333,7 @@
 
     const STORAGE_KEY = "kazutore-data-v1";
     const UNITS = [
-      {id:"g1-pairs",grade:1,category:"かず",title:"いくつといくつ",subtitle:"2〜10の かずの わけかた",description:"あわせた かず、ひだりの かず、みぎの かずの どこを こたえるか えらんで れんしゅうします。",example:"□ は 2 と 8 ／ 10 は □ と 8 ／ 10 は 2 と □"},
+      {id:"g1-pairs",grade:1,category:"かず",title:"いくつといくつ",subtitle:"2〜10の かずの わけかた",description:"あわせた かず、ひだりの かず、みぎの かずの どこを こたえるか えらび、ことば または ずで れんしゅうします。",example:"□ は 2 と 8 ／ 10 は □ と 8 ／ 10 は 2 と □"},
       {id:"g1-add-no-1",grade:1,category:"たし算",title:"10までのたしざん",subtitle:"1けた＋1けた",description:"こたえが 10までになる、1けたどうしの たしざんです。",example:"4＋6＝□",ordered:true,staged:true,exhaustive:true,stageType:"add"},
       {id:"g1-add-no-2",grade:1,category:"たし算",title:"くり上がりのないたしざん",subtitle:"十いくつ＋1けた",description:"10から19までの かずに 1けたを たす、くり上がりのない たしざんです。",example:"13＋4＝□"},
       {id:"g1-add-carry",grade:1,category:"たし算",title:"くり上がりのあるたしざん",subtitle:"1けた＋1けた",description:"こたえが 11いじょうになる、1けたどうしの たしざんです。",example:"8＋7＝□",ordered:true,staged:true,exhaustive:true,stageType:"add"},
@@ -314,7 +362,7 @@
     ];
 
     const state = {
-      mode:"grade", filter:"1", unitId:"g1-pairs", count:10, answerMode:"input", order:"random", stage:"all", target:"random", pairMode:"mixed", multiplyPattern:"all", tables:[2],
+      mode:"grade", filter:"1", unitId:"g1-pairs", count:10, answerMode:"input", order:"random", stage:"all", target:"random", pairMode:"mixed", pairDisplay:"text", multiplyPattern:"all", tables:[2],
       problems:[], index:0, correct:0, streak:0, answered:false, revealed:false, currentWrong:[], startedAt:0, timerId:null, reviewMode:false, lastProblems:[], sessionGrade:1, originalTotal:0, retryScheduled:new Set()
     };
     const GRADE_UI = {
@@ -396,12 +444,14 @@
       $("#grade-tab").setAttribute("aria-selected",String(state.mode==="grade")); $("#method-tab").setAttribute("aria-selected",String(state.mode==="method"));
       renderFilters(); renderUnits();
       const unit=selectedUnit(),copy=copyForGrade(unit.grade);applyGradeUi(unit.grade); $("#info-kicker").textContent=`${unit.grade}年生・${displayCategory(unit)}`; $("#info-title").textContent=unit.title; $("#info-description").textContent=unit.description; $("#info-example").textContent=unit.example;
-      $("#method-note").hidden=unit.id!=="g3-multiply-teens"; $("#indian-two-note").hidden=unit.id!=="g3-multiply-two"; $("#order-setting").hidden=!unit.ordered; $("#stage-setting").hidden=!unit.staged; $("#target-setting").hidden=unit.id!=="g1-pairs"; $("#pair-mode-setting").hidden=unit.id!=="g1-pairs"; $("#multiply-pattern-setting").hidden=unit.id!=="g3-multiply-two"; $("#table-setting").hidden=unit.id!=="g2-tables";
+      $("#method-note").hidden=unit.id!=="g3-multiply-teens"; $("#indian-two-note").hidden=unit.id!=="g3-multiply-two"; $("#order-setting").hidden=!unit.ordered; $("#stage-setting").hidden=!unit.staged; $("#target-setting").hidden=unit.id!=="g1-pairs"; $("#pair-mode-setting").hidden=unit.id!=="g1-pairs"; $("#pair-display-setting").hidden=unit.id!=="g1-pairs"; $("#multiply-pattern-setting").hidden=unit.id!=="g3-multiply-two"; $("#table-setting").hidden=unit.id!=="g2-tables";
       if(!unit.exhaustive&&state.count==="all")state.count=10;const countOptions=[["10",`10${copy.countUnit}`],["20",`20${copy.countUnit}`],["30",`30${copy.countUnit}`]];if(unit.exhaustive)countOptions.push(["all",unit.grade<=2?"ぜんぶ":"全部"]);makeChoice($("#count-choices"),"count",countOptions,state.count,(value)=>{state.count=value==="all"?"all":Number(value);});
       makeChoice($("#answer-mode-choices"),"answer-mode",[["input",copy.inputMode],["flashcard",copy.cardMode]],state.answerMode,(value)=>{state.answerMode=value;});
       makeChoice($("#order-choices"),"order",[["asc","上がり"],["desc","下がり"],["random","ランダム"]],state.order,(value)=>{state.order=value;});
       makeChoice($("#target-choices"),"target",[["random","2〜10 ランダム"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"],["7","7"],["8","8"],["9","9"],["10","10"]],state.target,(value)=>{state.target=value;});
       makeChoice($("#pair-mode-choices"),"pair-mode",[["mixed","3しゅるい まぜこぜ"],["total","あわせた かず"],["left","ひだりの かず"],["right","みぎの かず"]],state.pairMode,(value)=>{state.pairMode=value;});
+      $("#pair-display-title").textContent=unit.grade===1?"もんだいの だしかた":"問題の出し方";
+      makeChoice($("#pair-display-choices"),"pair-display",[["text","ことばで だす"],["diagram","ずで だす"]],state.pairDisplay,(value)=>{state.pairDisplay=value;});
       makeChoice($("#multiply-pattern-choices"),"multiply-pattern",[["all","すべての2けた×2けた"],["pattern2","②の形だけ"],["pattern3","③の形だけ"]],state.multiplyPattern,(value)=>{state.multiplyPattern=value;});
       if(unit.staged)renderStageChoices(unit);renderTables(); renderReviewCount();renderWeakness();
     }
@@ -511,16 +561,29 @@
       if(!problems.length){showToast(selectedUnit().grade<=2?"やりなおす もんだいは ありません":"やりなおす問題はありません");return;}
       state.problems=problems.map((item)=>({...item})); state.lastProblems=problems.map((item)=>({...item})); state.index=0; state.correct=0; state.streak=0; state.answered=false; state.revealed=false; state.currentWrong=[]; state.startedAt=Date.now(); state.reviewMode=review;state.sessionGrade=(UNITS.find((unit)=>unit.id===problems[0].unitId)||selectedUnit()).grade;state.originalTotal=problems.length;state.retryScheduled=new Set();
       applyGradeUi(state.sessionGrade);
+      document.body?.classList?.add("is-practicing");
       setupScreen.hidden=true; practiceScreen.hidden=false; $("#question-card").hidden=false; $("#result-card").hidden=true; $("#practice-unit").textContent=review?"まちがいを もう一度":`${selectedUnit().grade}年生｜${selectedUnit().title}`;
       clearInterval(state.timerId); state.timerId=setInterval(renderTimer,1000); renderQuestion(); window.scrollTo({top:0});
     }
     function renderTimer(){ if(!state.startedAt)return; $("#time-text").textContent=formatTime((Date.now()-state.startedAt)/1000); }
     function currentProblem(){return state.problems[state.index];}
+    function renderPairDiagram(item){
+      const total=item.a,left=item.b,right=item.a-item.b,unknown=item.pairUnknown;
+      const values={total:unknown==="total"?"":String(total),left:unknown==="left"?"":String(left),right:unknown==="right"?"":String(right)};
+      ["total","left","right"].forEach((part)=>{
+        const value=$("#pair-"+part+"-value"),box=$("#pair-"+part+"-box");
+        value.textContent=values[part]; box.classList.toggle("is-blank",unknown===part);
+      });
+      const shown={total:unknown==="total"?"くうらん":String(total),left:unknown==="left"?"くうらん":String(left),right:unknown==="right"?"くうらん":String(right)};
+      $("#pair-diagram-desc").textContent=`うえは ${shown.total}、ひだりは ${shown.left}、みぎは ${shown.right}です。くうらんに はいる かずを こたえます。`;
+    }
     function renderQuestion() {
       state.answered=false; state.revealed=false; const item=currentProblem(); const unit=UNITS.find((u)=>u.id===item.unitId) || selectedUnit(),copy=activeCopy();
       $("#progress-text").textContent=`${state.index+1} / ${state.problems.length}`; $("#correct-text").textContent=state.correct; $("#streak-text").textContent=state.streak; $("#progress-bar").style.width=`${state.index/state.problems.length*100}%`;$("#question-number-label").textContent=item.practiceRetry?(state.sessionGrade===1?"もういちど":"もう一度"):copy.question;
       $("#question-card").classList.remove("answer-correct","answer-wrong"); $("#feedback-splash").hidden=true; $("#feedback-splash").className="feedback-splash";
-      $("#question-text").textContent=item.display; $("#question-sub").textContent=state.answerMode==="flashcard"?copy.flashQuestion:item.sub||copy.inputQuestion;
+      const pairDiagram=unit.id==="g1-pairs"&&state.pairDisplay==="diagram";
+      $("#question-text").textContent=item.display; $("#question-text").hidden=pairDiagram; $("#pair-visual").hidden=!pairDiagram; if(pairDiagram)renderPairDiagram(item);
+      $("#question-sub").textContent=state.answerMode==="flashcard"?copy.flashQuestion:item.sub||copy.inputQuestion;
       if(state.answerMode==="flashcard"){renderFlashcardControls();}else{renderInputs(item);renderKeypad();}
       feedback.className="feedback"; feedback.innerHTML=state.answerMode==="flashcard"?(state.sessionGrade===1?"<p><strong>ほんものの カードのように つかえるよ</strong>かんがえたら「こたえを みる」を おしてね。</p>":"<p><strong>カードのように使えます</strong>考えたら「答えを見る」を押してください。</p>"):`<p><strong>${copy.emptyAnswer}</strong>${state.sessionGrade===1?"Enterでも こたえられるよ。もういちど Enterを おすと つぎへ すすみます。":"Enterでも答えられます。判定後にもう一度Enterで次へ進みます。"}</p>`;
       const showHint=true; $("#hint-wrap").hidden=false; $("#hint-card").hidden=true; $("#hint-button").setAttribute("aria-expanded","false"); $("#hint-button").textContent=copy.hintShow; renderHint(item);
@@ -599,12 +662,12 @@
       }else{box.innerHTML=`<strong>この問題は筆算がおすすめ</strong><p>${a}×${b}は、位をそろえて筆算しよう。まず${a}×${b%10}、次に${a}×${Math.floor(b/10)}0を計算して足します。</p>`;}
     }
     function finishSession(){
-      clearInterval(state.timerId);const seconds=Math.max(1,Math.round((Date.now()-state.startedAt)/1000)),total=state.originalTotal,rate=Math.round(state.correct/total*100),unit=state.reviewMode?{title:"まちがいを もう一度"}:selectedUnit();stored.history.unshift({title:unit.title,correct:state.correct,total,date:Date.now(),seconds,grade:state.sessionGrade});stored.history=stored.history.slice(0,30);saveStored();
+      clearInterval(state.timerId);document.body?.classList?.remove("is-practicing");const seconds=Math.max(1,Math.round((Date.now()-state.startedAt)/1000)),total=state.originalTotal,rate=Math.round(state.correct/total*100),unit=state.reviewMode?{title:"まちがいを もう一度"}:selectedUnit();stored.history.unshift({title:unit.title,correct:state.correct,total,date:Date.now(),seconds,grade:state.sessionGrade});stored.history=stored.history.slice(0,30);saveStored();
       const titles=state.sessionGrade===1?["ぜんぶ せいかい！","よく できました！","さいごまで がんばったね！"]:state.sessionGrade===2?["ぜんぶ正しくできた！","よくできました！","さいごまでがんばったね！"]:["ぜんぶ せいかい！","よくできました！","さいごまで がんばりました！"],messages=state.sessionGrade===1?["すごい！ つぎの れんしゅうも やってみよう。","まちがえた もんだいは、あとで なんどでも やりなおせるよ。"]:state.sessionGrade===2?["すばらしい！ つぎの計算にも進んでみよう。","まちがえた計算は、あとで何度でもやり直せます。"]:["すばらしい！ 次の練習もやってみましょう。","まちがえた問題は、あとから何度でも もう一度できます。"];
       $("#question-card").hidden=true;$("#result-card").hidden=false;$("#result-badge").textContent=rate===100?"◎":rate>=80?"○":"✓";$("#result-title").textContent=rate===100?titles[0]:rate>=80?titles[1]:titles[2];$("#result-message").textContent=rate===100?messages[0]:messages[1];$("#result-correct").textContent=`${state.correct} / ${total}`;$("#result-rate").textContent=`${rate}%`;$("#result-time").textContent=formatTime(seconds);$("#result-average").textContent=`${Math.round(seconds/total)}${state.sessionGrade===1?"びょう":"秒"}`;
       const unique=[...new Map(state.currentWrong.map((item)=>[item.key,item])).values()];const summary=$("#mistake-summary"),list=$("#mistake-list");summary.hidden=unique.length===0;list.replaceChildren();unique.forEach((item)=>{const chip=document.createElement("span");chip.className="mistake-chip";chip.textContent=`${item.display}＝${item.remainder===null?item.answer:`${item.answer} あまり ${item.remainder}`}`;list.append(chip);});$("#retry-wrong").hidden=unique.length===0;renderHistory();renderReviewCount();window.scrollTo({top:0,behavior:"smooth"});
     }
-    function returnToSetup(){clearInterval(state.timerId);practiceScreen.hidden=true;setupScreen.hidden=false;renderSetup();renderHistory();window.scrollTo({top:0});}
+    function returnToSetup(){clearInterval(state.timerId);document.body?.classList?.remove("is-practicing");practiceScreen.hidden=true;setupScreen.hidden=false;renderSetup();renderHistory();window.scrollTo({top:0});}
     function startWrongReview(items=stored.wrong){const problems=shuffle(items.map((item)=>({...item})));startSession(problems,{review:true});}
 
     $("#grade-tab").addEventListener("click",()=>{state.mode="grade";state.filter="1";state.unitId="g1-pairs";state.stage="all";renderSetup();});
